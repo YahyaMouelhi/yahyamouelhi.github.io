@@ -1,0 +1,79 @@
+---
+layout: default
+---
+
+{%- comment -%}
+  Writeups — every writeup, grouped by the event it came from, newest
+  event first, with a difficulty filter (progressive enhancement: the
+  full list is always in the HTML).
+{%- endcomment -%}
+
+{%- assign _visible = site.posts | where_exp: 'p', 'p.hidden != true' -%}
+{%- assign _n_easy = 0 -%}{%- assign _n_medium = 0 -%}{%- assign _n_hard = 0 -%}
+{%- for p in _visible -%}
+  {%- include ym/tier.html post=p -%}
+  {%- case ym_tier -%}
+    {%- when 'easy' -%}{%- assign _n_easy = _n_easy | plus: 1 -%}
+    {%- when 'medium' -%}{%- assign _n_medium = _n_medium | plus: 1 -%}
+    {%- when 'hard' -%}{%- assign _n_hard = _n_hard | plus: 1 -%}
+  {%- endcase -%}
+{%- endfor -%}
+
+<article class="section section--writeups">
+  {% include ym/section-head.html plate='writeups' title=page.title lede='Every challenge solved here, grouped by the event it came from. The mark beside each one shows its difficulty: the more of the moon is eclipsed, the harder the challenge.' %}
+
+  <div class="codex-filter" role="group" aria-label="Filter by difficulty" data-ym-filter hidden>
+    <button type="button" class="codex-filter__btn" data-tier="all" aria-pressed="true">
+      <span class="codex-filter__label">All</span>
+      <span class="codex-filter__count">{{ _visible.size }}</span>
+    </button>
+    {%- assign _tiers = 'easy,medium,hard' | split: ',' -%}
+    {%- for t in _tiers -%}
+      {%- case t -%}
+        {%- when 'easy' -%}{%- assign _n = _n_easy -%}
+        {%- when 'medium' -%}{%- assign _n = _n_medium -%}
+        {%- when 'hard' -%}{%- assign _n = _n_hard -%}
+      {%- endcase -%}
+    <button type="button" class="codex-filter__btn codex-filter__btn--{{ t }}" data-tier="{{ t }}" aria-pressed="false" id="tier-{{ t }}" title="{{ site.data.difficulty.tiers[t].name }}">
+      {%- include ym/sigil.html tier=t size=26 -%}
+      <span class="codex-filter__label">{{ site.data.difficulty.ratings[t].label }}</span>
+      <span class="codex-filter__count">{{ _n }}</span>
+    </button>
+    {%- endfor -%}
+  </div>
+  <p class="codex-status ym-sr" aria-live="polite" data-ym-filter-status></p>
+
+  {%- comment -%} Order events by their newest writeup. {%- endcomment -%}
+  {%- assign _events = '' | split: '' -%}
+  {%- for p in _visible -%}
+    {%- assign _c = p.categories | first | default: 'uncategorised' -%}
+    {%- unless _events contains _c -%}{%- assign _events = _events | push: _c -%}{%- endunless -%}
+  {%- endfor -%}
+
+  {%- for ev in _events -%}
+    {%- assign _ev_posts = _visible | where_exp: 'p', 'p.categories[0] == ev' -%}
+    {%- if ev == 'uncategorised' -%}
+      {%- assign _ev_posts = _visible | where_exp: 'p', 'p.categories.size == 0' -%}
+    {%- endif -%}
+    {%- assign _first = _ev_posts | first -%}
+    <section class="codex-event" data-ym-event aria-labelledby="ev-{{ ev | slugify }}">
+      <header class="codex-event__head">
+        <h2 class="codex-event__title" id="ev-{{ ev | slugify }}">{{ site.data.events[ev] | default: ev | replace: '_', ' ' | replace: '-', ' ' }}</h2>
+        <p class="codex-event__meta">
+          <time datetime="{{ _first.date | date: '%Y-%m' }}">{{ _first.date | date: '%B %Y' }}</time>
+          <span>{{ _ev_posts.size }} {% if _ev_posts.size == 1 %}writeup{% else %}writeups{% endif %}</span>
+          {%- unless ev == 'uncategorised' -%}
+          <a href="{{ site.baseurl }}/categories/{{ ev | slugify | url_encode }}/">Category page</a>
+          {%- endunless -%}
+        </p>
+      </header>
+      <div class="ledger__list">
+        {%- for post in _ev_posts -%}
+          {% include ym/entry.html post=post heading='h3' excerpt=false %}
+        {%- endfor -%}
+      </div>
+    </section>
+  {%- endfor -%}
+
+  <p class="codex-empty" data-ym-filter-empty hidden>No writeups at this difficulty yet.</p>
+</article>

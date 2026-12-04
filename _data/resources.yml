@@ -1,0 +1,152 @@
+# =============================================================
+#  Resources — rendered by the Resources tab (_layouts/resources.html)
+#
+#  Every entry is a tool or reference the writeups on this site
+#  actually use or cite. `match` is searched (case-insensitively) in
+#  each writeup, and the page lists the writeups that cite the entry,
+#  so the "cited in" list stays correct as posts are added.
+#
+#  Entry fields:
+#    name, url, about (one sentence), kind (tool | reference | article |
+#    video | practice), match (text to look for in writeups)
+# =============================================================
+
+- id: foundations
+  title: Foundations
+  about: Calling conventions, system calls and assembly, needed before everything else.
+  entries:
+    - name: x64 Linux syscall table
+      url: https://x64.syscall.sh/
+      about: Syscall numbers and the registers each argument lives in.
+      kind: reference
+      match: x64.syscall.sh
+    - name: System V ABI
+      url: https://wiki.osdev.org/System_V_ABI
+      about: The x86-64 calling convention, register by register.
+      kind: reference
+      match: wiki.osdev.org/system_v_abi
+    - name: 64-bit Linux assembly and shellcoding
+      url: https://www.hackingarticles.in/64-bit-linux-assembly-and-shellcoding/
+      about: Writing and assembling position-independent shellcode.
+      kind: article
+      match: 64-bit-linux-assembly-and-shellcoding
+
+- id: stack
+  title: Stack and ROP
+  about: Overflows, return-oriented programming and the variations built on it.
+  entries:
+    - name: Buffer overflow basics, LiveOverflow
+      url: https://www.youtube.com/watch?v=1S0aBV-Waeo
+      about: How a stack overflow overwrites saved state, shown in a debugger.
+      kind: video
+      match: 1s0abv-waeo
+    - name: ROP Emporium
+      url: https://ropemporium.com/
+      about: A graded series of challenges that teach ROP one idea at a time.
+      kind: practice
+      match: ropemporium.com
+    - name: ret2libc, ir0nstone
+      url: https://ir0nstone.gitbook.io/notes/types/stack/return-oriented-programming/ret2libc
+      about: Leaking libc and returning into it.
+      kind: article
+      match: ret2libc
+    - name: Stack pivoting, ir0nstone
+      url: https://ir0nstone.gitbook.io/notes/types/stack/stack-pivoting
+      about: Moving the stack pointer to a buffer you control.
+      kind: article
+      match: stack-pivoting
+    - name: Jump-oriented programming, pwn.college
+      url: https://youtu.be/5SLPaYOVMBw
+      about: Chaining indirect jumps when returns are watched.
+      kind: video
+      match: 5slpayovmbw
+    - name: Jump-oriented programming and call-oriented programming
+      url: https://www.willsroot.io/2019/09/jump-oriented-programming-and-call.html
+      about: A written walkthrough of JOP and COP chains.
+      kind: article
+      match: willsroot.io
+
+- id: format-strings
+  title: Format strings
+  about: Reading and writing memory through printf.
+  entries:
+    - name: Format string exploitation, LiveOverflow
+      url: https://www.youtube.com/watch?v=0WvrSfcdq1I
+      about: Leaking and overwriting memory with format specifiers.
+      kind: video
+      match: 0wvrsfcdq1i
+    - name: printf format string attack explained
+      url: https://axcheron.github.io/exploit-101-format-strings/
+      about: From %p leaks to arbitrary writes with %n.
+      kind: article
+      match: exploit-101-format-strings
+    - name: Solving pwn 108 from TryHackMe pwn 101, razvi overflow
+      url: https://youtu.be/9SWYvhY5dYw
+      about: A format string GOT overwrite, solved end to end.
+      kind: video
+      match: 9swyvhy5dyw
+
+- id: heap
+  title: Heap
+  about: How glibc malloc works, and how its bookkeeping is abused.
+  entries:
+    - name: glibc malloc internals
+      url: https://sourceware.org/glibc/wiki/MallocInternals
+      about: Chunks, bins and arenas from the glibc maintainers.
+      kind: reference
+      match: mallocinternals
+    - name: Understanding glibc malloc
+      url: https://sploitfun.wordpress.com/2015/02/10/understanding-glibc-malloc/
+      about: A deep tour of the allocator's data structures.
+      kind: article
+      match: understanding-glibc-malloc
+    - name: how2heap
+      url: https://github.com/shellphish/how2heap
+      about: Minimal, runnable examples of heap exploitation techniques.
+      kind: practice
+      match: how2heap
+
+- id: tools
+  title: Tools of the trade
+  about: The tools these writeups reach for, and what each one is for.
+  entries:
+    - name: Ghidra
+      url: https://ghidra-sre.org/
+      about: Disassembler and decompiler for reading binaries.
+      kind: tool
+      match: ghidra
+    - name: GDB
+      url: https://www.sourceware.org/gdb/
+      about: The GNU debugger, for watching an exploit land step by step.
+      kind: tool
+      match: gdb
+    - name: pwntools
+      url: https://docs.pwntools.com/
+      about: Python library for talking to targets and building payloads.
+      kind: tool
+      match: pwntools
+    - name: checksec
+      url: https://docs.pwntools.com/en/stable/commandline.html
+      about: Reports a binary's protections (RELRO, canary, NX, PIE).
+      kind: tool
+      match: checksec
+    - name: Ropper
+      url: https://github.com/sashs/Ropper
+      about: Finds ROP and JOP gadgets in a binary.
+      kind: tool
+      match: ropper
+    - name: ROPgadget
+      url: https://github.com/JonathanSalwan/ROPgadget
+      about: Gadget search and automatic ROP chain building.
+      kind: tool
+      match: ropgadget
+    - name: GNU Binutils (readelf, objdump)
+      url: https://www.gnu.org/software/binutils/
+      about: Inspect ELF headers, sections, symbols and disassembly.
+      kind: tool
+      match: readelf
+    - name: patchelf
+      url: https://github.com/NixOS/patchelf
+      about: Point a binary at the challenge's own libc and loader.
+      kind: tool
+      match: patchelf

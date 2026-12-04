@@ -1,0 +1,258 @@
+/* =============================================================
+   Base: reading surface, type, links, focus.
+   ============================================================= */
+
+@use 'tokens' as *;
+
+/* Road Rage by Youssef Habchi (2016), free for personal use; see
+   assets/fonts/road-rage/LICENSE.txt. Only the wordmark uses it, so the
+   site ships a subset of its six glyphs (tools/art/wordmark.py, 15 KB).
+   One face: declaring the whole weight range stops browsers faking a bold. */
+@font-face {
+  font-family: 'Road Rage';
+  src: url('../fonts/road-rage/road-rage-mark.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Archivo and JetBrains Mono, self-hosted (SIL OFL 1.1, see the
+   OFL.txt beside each file). Variable files: Archivo has weight and
+   width axes, which the titles and hover states use. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('../fonts/archivo/archivo-var.woff2') format('woff2-variations'),
+       url('../fonts/archivo/archivo-var.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('../fonts/archivo/archivo-var-ext.woff2') format('woff2-variations'),
+       url('../fonts/archivo/archivo-var-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono/jetbrains-mono-var.woff2') format('woff2-variations'),
+       url('../fonts/jetbrains-mono/jetbrains-mono-var.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Page transitions: the browser cross-fades between pages on its own
+   (no script, so direct links, back/forward and refresh all behave).
+   The header is its own layer, so it stays put while the page changes. */
+@view-transition {
+  navigation: auto;
+}
+
+/* Leaving: the old page sinks and dims. Arriving: the new one is
+   uncovered from the bottom edge, behind a thin crimson seam. */
+::view-transition-old(root) {
+  animation: 520ms var(--ease-power) both ym-vt-out;
+}
+
+::view-transition-new(root) {
+  animation: 620ms var(--ease-power) both ym-vt-in;
+}
+
+::view-transition-group(masthead) {
+  animation-duration: 0s;
+}
+
+@keyframes ym-vt-out {
+  to { opacity: 0.35; transform: translateY(-4vh) scale(0.97); filter: brightness(0.6); }
+}
+
+@keyframes ym-vt-in {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(8vh); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+/* A theme switch is its own same-page transition (site.js): a circle
+   opening from the switch. These rules stop the page wipe applying. */
+html.ym-vt-theme::view-transition-old(root),
+html.ym-vt-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.ym-vt-theme::view-transition-group(masthead) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+html {
+  background-color: var(--page);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  font-variant-numeric: proportional-nums;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Theme change: colours cross-fade, nothing moves. Enabled by JS only
+   for the moment of switching, so page loads never animate colour. */
+html.ym-theming,
+html.ym-theming *,
+html.ym-theming *::before,
+html.ym-theming *::after {
+  transition:
+    background-color var(--t-theme) ease,
+    border-color var(--t-theme) ease,
+    color var(--t-theme) ease,
+    fill var(--t-theme) ease,
+    stroke var(--t-theme) ease !important;
+}
+
+/* The few places Chirpy sets in its own Lato (the phone table of contents,
+   the update notice): its web font is not loaded (_data/origin/cors.yml). */
+#toc-popup .label,
+.toc-trigger .label,
+#notification .toast-body {
+  font-family: var(--font-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink-strong);
+  font-family: var(--font-serif);
+  font-weight: 650;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+a {
+  color: var(--link);
+  text-decoration-color: var(--link-rule);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  transition: color var(--t-quick) ease, text-decoration-color var(--t-quick) ease;
+
+  &:hover {
+    color: var(--link-hover);
+    text-decoration-color: currentColor;
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Keyboard users land on the content, not the chrome. */
+.ym-skip {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2000;
+  padding: 0.55rem 0.9rem;
+  background: var(--ink-strong);
+  color: var(--page);
+  font-size: var(--step--1);
+  font-weight: 500;
+  border-radius: 4px;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+    color: var(--page);
+  }
+}
+
+.visually-hidden-focusable:not(:focus):not(:focus-within),
+.ym-sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* A single hairline. (The name is kept: several components extend it.) */
+%engraved-rule {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+hr {
+  @extend %engraved-rule;
+
+  opacity: 1;
+  margin: 2.75rem 0;
+}
+
+/* A quiet label: small, sentence case, never shouting caps. */
+.ym-caps {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+.ym-mono {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  letter-spacing: 0;
+  font-variant-ligatures: none;
+}
+
+/* The wordmark: Road Rage, nine characters, header and footer only. */
+.ym-wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  transition: color var(--t-quick) ease;
+
+  &:hover {
+    color: var(--rubric);
+  }
+  text-decoration: none;
+}

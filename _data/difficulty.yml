@@ -1,0 +1,39 @@
+# =============================================================
+#  Difficulty identities
+#
+#  Each writeup declares the author's own rating in its front matter:
+#
+#      difficulty: easy-medium
+#
+#  `ratings` maps every rating the archive uses onto one of three
+#  visual tiers. Split ratings ("easy-medium") are treated as
+#  "the lower tier, plus" (the archive's history renamed "Easy++"
+#  to "Easy-Medium" and "Medium+" to "Medium-Hard"), so they keep
+#  the lower tier's identity and gain an `ascending` ring in the
+#  next tier's colour. Change a mapping here and every page follows.
+# =============================================================
+
+ratings:
+  easy:        { tier: easy,   label: "Easy" }
+  easy-medium: { tier: easy,   label: "Easy–Medium", ascending: true }
+  medium:      { tier: medium, label: "Medium" }
+  medium-hard: { tier: medium, label: "Medium–Hard", ascending: true }
+  hard:        { tier: hard,   label: "Hard" }
+  insane:      { tier: hard,   label: "Insane" }
+
+tiers:
+  easy:
+    name: "The Path of the Struggler"
+    short: "Struggler"
+    omen: "Waxing moon"
+    order: 1
+  medium:
+    name: "The Crimson Omen"
+    short: "Crimson Omen"
+    omen: "Blood moon"
+    order: 2
+  hard:
+    name: "The Eclipse"
+    short: "Eclipse"
+    omen: "Total eclipse"
+    order: 3

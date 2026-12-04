@@ -1,0 +1,37 @@
+---
+layout: default
+---
+
+{%- comment -%}
+  Projects — rendered from _data/projects.yml. Featured entries open the
+  page with larger titles; the rest follow under "More projects".
+{%- endcomment -%}
+
+{%- assign _all = site.data.projects | default: empty -%}
+{%- assign _featured = _all | where: 'featured', true -%}
+{%- assign _rest = _all | where_exp: 'p', 'p.featured != true' -%}
+
+<article class="section section--projects">
+  {% include ym/section-head.html plate='projects' title=page.title lede='Things built rather than broken: challenge sets written for other players, the CTFs they ran in, and the tools around them.' %}
+
+  {%- if _all.size == 0 -%}
+    <p class="section-empty">No projects are listed yet. Add one to <code>_data/projects.yml</code> and it appears here.</p>
+  {%- else -%}
+
+  <div class="relics relics--featured">
+    {%- for project in _featured -%}
+      {% include ym/project.html project=project featured=true %}
+    {%- endfor -%}
+  </div>
+
+  {%- if _rest.size > 0 -%}
+  <h2 class="section-subtitle">More projects</h2>
+  <div class="relics">
+    {%- for project in _rest -%}
+      {% include ym/project.html project=project %}
+    {%- endfor -%}
+  </div>
+  {%- endif -%}
+
+  {%- endif -%}
+</article>

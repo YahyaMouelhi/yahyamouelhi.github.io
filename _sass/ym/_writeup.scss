@@ -1,0 +1,325 @@
+/* =============================================================
+   Writeup page (_layouts/post.html): the header, the reading
+   column, and the short entrance.
+
+   The header names the difficulty three ways: the sigil (a moon, more
+   eclipsed the harder the challenge), the author's rating, and the
+   tier's name. Each tier also has one accent, used only for the short
+   rule under the header and for list markers:
+
+     easy    The Path of the Struggler   steel
+     medium  The Crimson Omen            light crimson
+     hard    The Eclipse                 crimson
+   ============================================================= */
+
+@use 'tokens' as *;
+
+html[data-tier='easy'],
+.folio--easy {
+  --tier-accent: var(--steel-ink);
+}
+
+html[data-tier='medium'],
+.folio--medium {
+  --tier-accent: var(--rubric);
+}
+
+html[data-tier='hard'],
+.folio--hard {
+  --tier-accent: var(--rubric-mark);
+}
+
+/* ---- Reading column -------------------------------------------- */
+
+.folio {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 0 !important;
+}
+
+/* Related writeups and older/newer links line up with the text. */
+#tail-wrapper > #related-posts,
+#tail-wrapper > .post-navigation {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+/* ---- Header ---------------------------------------------------- */
+
+.folio__head {
+  position: relative;
+  margin-bottom: clamp(2.25rem, 5vh, 3rem);
+  padding-bottom: clamp(1.75rem, 4vh, 2.25rem);
+  border-bottom: 1px solid var(--line);
+
+  /* the tier's accent: a short rule at the start of the hairline */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 3rem;
+    height: 1px;
+    background: var(--tier-accent, transparent);
+    transform-origin: left;
+  }
+}
+
+.folio__kicker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: clamp(1.5rem, 4vh, 2.25rem);
+}
+
+.folio__sigil {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.folio__kicker-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.folio__tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.65rem;
+  font-size: 0.9375rem;
+}
+
+.folio__rating {
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.folio__tier-name {
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+}
+
+.folio__event {
+  font-size: var(--step--1);
+
+  a {
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.22em;
+
+    &:hover {
+      color: var(--ink-strong);
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+.folio__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--step-4);
+  font-weight: 640;
+  font-stretch: 110%;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+  font-variation-settings: 'opsz' 72;
+  text-wrap: balance;
+}
+
+.folio__desc {
+  margin: 1rem 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+/* Chirpy's meta line: dates, author, reading time. */
+.folio__meta.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  margin-top: 1.5rem;
+  color: var(--ink-faint) !important;
+  font-size: var(--step--1);
+
+  > span::before,
+  > span::after {
+    content: none !important;
+  }
+
+  em {
+    font-style: normal;
+  }
+
+  a,
+  time,
+  em {
+    color: var(--ink-muted);
+  }
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ink-strong);
+    }
+  }
+
+  time {
+    font-weight: 400;
+  }
+}
+
+/* The end of the text: the difficulty's sigil, small. */
+.folio__finis {
+  display: flex;
+  justify-content: center;
+  margin: clamp(3rem, 8vh, 4.5rem) 0 1rem;
+  opacity: 0.75;
+
+  .sigil {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* ---- Contents on narrow screens (Chirpy's TOC bar and popup) --- */
+
+/* Chirpy shows this bar once the "Contents" button has scrolled away. It
+   sticks under the header rather than behind it, and its negative bottom
+   margin keeps the hidden bar from leaving a gap above the button. */
+#toc-bar {
+  top: calc(var(--masthead-h) + 1px);
+  z-index: 50;
+  height: 3.25rem;
+  margin: 0 calc(var(--gutter) * -1) -3.25rem;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+
+#toc-solo-trigger {
+  margin-bottom: 2rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: 500 0.875rem var(--font-sans);
+
+  &:hover {
+    color: var(--ink-strong);
+    border-color: var(--ink-muted);
+    background: transparent;
+  }
+}
+
+/* Below 1200px a heading reached from the contents also clears the bar. */
+@media (max-width: #{$bp-xl - 1}) {
+  .folio .content :is(h2, h3, h4, h5) {
+    scroll-margin-top: calc(var(--masthead-h) + 3.25rem + 1.25rem);
+  }
+}
+
+#toc-popup {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+
+  .header {
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+  }
+
+  /* Chirpy blurs the page behind it; a plain dim is enough. */
+  &::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(8, 8, 9, 0.45);
+  }
+}
+
+/* ---- Entrance ---------------------------------------------------
+   html.ym-intro is set before first paint by the boot script (a fresh
+   navigation, motion allowed, no deep link) and removed by site.js when
+   --intro-total has passed or the reader acts. Only the header moves,
+   for under a second, in its difficulty's character; the text below is
+   there from the first frame. */
+
+.folio--easy { --intro-total: 700; }
+.folio--medium { --intro-total: 800; }
+.folio--hard { --intro-total: 950; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.ym-intro .folio {
+    .folio__kicker-text,
+    .folio__title,
+    .folio__desc,
+    .folio__meta {
+      animation: folio-rise 640ms var(--ease-out) both;
+    }
+
+    .folio__title { animation-delay: 60ms; }
+    .folio__desc,
+    .folio__meta { animation-delay: 120ms; }
+  }
+
+  /* easy: the moon turns into place */
+  html.ym-intro .folio--easy .folio__sigil {
+    animation: folio-turn 640ms var(--ease-out) both;
+  }
+
+  /* medium: the blood moon rises */
+  html.ym-intro .folio--medium .folio__sigil {
+    animation: folio-moonrise 720ms var(--ease-out) both;
+  }
+
+  /* hard: the eclipse closes, and its crimson rule is drawn */
+  html.ym-intro .folio--hard {
+    .folio__sigil {
+      animation: folio-eclipse 800ms var(--ease-out) both;
+    }
+
+    .folio__head::after {
+      animation: folio-rule 700ms var(--ease-out) 220ms both;
+    }
+  }
+}
+
+html.ym-intro-skip .folio,
+html.ym-intro-skip .folio * {
+  animation: none !important;
+}
+
+@keyframes folio-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes folio-turn {
+  from { opacity: 0; transform: rotate(-50deg); }
+}
+
+@keyframes folio-moonrise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes folio-eclipse {
+  from { opacity: 0; transform: scale(0.82) rotate(-20deg); }
+}
+
+@keyframes folio-rule {
+  from { transform: scaleX(0); }
+}

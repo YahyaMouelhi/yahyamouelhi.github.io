@@ -1,0 +1,766 @@
+/* =============================================================
+   Power — the site-wide layer on top of the editorial system:
+   heavier titles, a glass header, a grain over everything, a
+   reading-progress seam, a pointer ring, crimson hover states,
+   and the giant wordmark that closes every page.
+
+   Things marked "motion" are driven by assets/js/ym/power.js and
+   only exist when <html class="ym-motion"> (boot.html), so a reader
+   who asks for less motion, or a browser without the script, gets a
+   complete, still page.
+   ============================================================= */
+
+@use 'tokens' as *;
+
+html,
+body {
+  overflow-x: clip;   /* full-bleed parts never cause sideways scroll */
+}
+
+/* ---- Grain ----------------------------------------------------- */
+
+/* A fixed film of noise over the whole page: SVG turbulence, painted
+   once and left still (moving it repainted the whole window). */
+html::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+}
+
+html[data-mode='light']:not(:has(.whoami-page))::before {
+  opacity: 0.09;
+  filter: invert(1);
+}
+
+
+/* ---- Reading progress (motion) --------------------------------- */
+
+.fx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2600;
+  height: 2px;
+  pointer-events: none;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--glow);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+
+/* ---- Pointer (motion, fine pointers only) ----------------------- */
+
+/* power.js draws it and sets html.has-fx-cursor; until then, and on
+   touch screens, the native pointer is untouched. */
+@media (hover: hover) and (pointer: fine) {
+  html.has-fx-cursor,
+  html.has-fx-cursor * {
+    cursor: none !important;
+  }
+
+  /* form fields keep the real caret */
+  html.has-fx-cursor :is(input, textarea, select, [contenteditable='true']) {
+    cursor: auto !important;
+  }
+}
+
+.fx-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2700;
+  pointer-events: none;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ym-motion-ready .fx-cursor {
+    display: block;
+  }
+}
+
+.fx-cursor__dot,
+.fx-cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+/* the hotspot: always exactly under the pointer */
+.fx-cursor__dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--glow);
+  transition: opacity 200ms ease, width 250ms var(--ease-out), height 250ms var(--ease-out), margin 250ms var(--ease-out);
+}
+
+/* the ring: sized through --s so the stretch (inline transform) stays free */
+.fx-cursor__ring {
+  --s: 34px;
+
+  display: grid;
+  place-items: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    left: 0;
+    top: 0;
+    border: 1.5px solid color-mix(in srgb, var(--ink-strong) 70%, transparent);
+    border-radius: 50%;
+    transition:
+      width 380ms var(--ease-out),
+      height 380ms var(--ease-out),
+      margin 380ms var(--ease-out),
+      background-color 300ms ease,
+      border-radius 300ms ease,
+      opacity 300ms ease;
+  }
+
+  span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--accent-ink);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+}
+
+/* over a link: bigger */
+.fx-cursor.is-link .fx-cursor__ring {
+  --s: 56px;
+
+  &::before {
+    border-color: var(--accent);
+  }
+}
+
+.fx-cursor.is-link .fx-cursor__dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+}
+
+/* over something that says what it does: a filled disc with the word */
+.fx-cursor.has-label {
+  .fx-cursor__ring {
+    --s: 84px;
+
+    &::before {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 8px 30px -6px var(--glow);
+    }
+
+    span {
+      opacity: 1;
+    }
+  }
+
+  .fx-cursor__dot {
+    opacity: 0;
+  }
+}
+
+/* over text: a caret */
+.fx-cursor.is-text .fx-cursor__ring::before {
+  width: 3px;
+  height: 24px;
+  margin: -12px 0 0 -1.5px;
+  border-radius: 2px;
+  border-color: transparent;
+  background: var(--accent);
+}
+
+.fx-cursor.is-text .fx-cursor__dot {
+  opacity: 0;
+}
+
+/* over a form field: the real caret only */
+.fx-cursor.is-field {
+  opacity: 0;
+}
+
+/* pressed */
+.fx-cursor.is-down .fx-cursor__ring::before {
+  width: calc(var(--s) * 0.7);
+  height: calc(var(--s) * 0.7);
+  margin: calc(var(--s) * -0.35) 0 0 calc(var(--s) * -0.35);
+}
+
+.fx-cursor.is-hidden {
+  opacity: 0;
+}
+
+/* ---- Header ---------------------------------------------------- */
+
+/* Home leads the nav, and the tools sit at the far right. On the home
+   page the wordmark comes first, just before the nav. */
+.masthead__nav {
+  margin-right: auto;
+}
+
+.masthead__tools {
+  margin-left: auto;
+}
+
+/* A plain, nearly opaque bar: a backdrop blur here had to be recomputed
+   on every frame of everything moving beneath it. */
+#topbar-wrapper.masthead {
+  background: var(--head-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.masthead__nav a {
+  font-size: 0.875rem;
+  font-weight: 520;
+  letter-spacing: 0.01em;
+
+  /* the rule under a name is crimson, and sweeps in from the left */
+  &::after {
+    height: 2px;
+    bottom: 0;
+    background: var(--accent);
+  }
+
+  &:hover {
+    color: var(--ink-strong);
+  }
+
+  &[aria-current='page'],
+  &.is-parent {
+    color: var(--ink-strong);
+  }
+
+  &.is-parent::after {
+    transform: scaleX(0.25);
+  }
+}
+
+.masthead__mark {
+  transition: color 200ms ease, letter-spacing 500ms var(--ease-power);
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+/* ---- Section pages: their titles at full strength ---------------- */
+
+.section-head {
+  max-width: none;
+}
+
+.section-head__lede {
+  max-width: 46rem;
+}
+
+.section-head__title,
+main h1.dynamic-title {
+  font-family: var(--font-sans) !important;
+  font-size: clamp(2.5rem, 0.3rem + 8.4vw, 9rem) !important;
+  font-weight: 820 !important;
+  font-stretch: 125% !important;
+  line-height: 0.88 !important;
+  letter-spacing: -0.04em !important;
+  text-transform: uppercase;
+}
+
+/* The motion layer splits these titles itself; until it is ready they
+   wait (and appear anyway if it never comes). */
+.ym-motion {
+  .section-head__title,
+  main h1.dynamic-title {
+    animation: none;
+  }
+}
+
+.ym-motion:not(.ym-motion-ready) {
+  .section-head__title,
+  main h1.dynamic-title,
+  .front-part__title {
+    opacity: 0;
+    animation: front-failsafe 0s linear 2.6s forwards;
+  }
+}
+
+/* Long titles (a later writeups page) step down a size. */
+.ledger--page .section-head__title {
+  font-size: var(--step-5) !important;
+}
+
+/* Chirpy's tag and category pages */
+#page-tag h1,
+#page-category h1 {
+  font-family: var(--font-sans);
+  font-size: var(--step-5);
+  font-weight: 820;
+  font-stretch: 125%;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.section-head__lede {
+  font-size: var(--step-1);
+}
+
+/* ---- Writeup rows ------------------------------------------------ */
+
+.entry {
+  transition: padding 420ms var(--ease-power);
+  isolation: isolate;
+
+  /* a wash that slides in under the row */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 -0.75rem;
+    z-index: -1;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--blood-wash), transparent 75%);
+    opacity: 0;
+    transform: scaleX(0.92);
+    transform-origin: 0 50%;
+    transition: opacity 420ms var(--ease-out), transform 520ms var(--ease-power);
+  }
+
+  &:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.entry__title {
+  font-family: var(--font-sans);
+  font-weight: 680;
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+
+  a {
+    display: inline-block;
+    transition: transform 480ms var(--ease-power), color 250ms ease;
+  }
+}
+
+.entry:hover .entry__title a {
+  transform: translateX(0.6rem);
+  color: var(--accent);
+  text-decoration-color: transparent;
+}
+
+.entry__mark svg,
+.entry__mark .sigil {
+  transition: transform 900ms var(--ease-power);
+}
+
+.entry:hover .entry__mark svg,
+.entry:hover .entry__mark .sigil {
+  transform: rotate(180deg) scale(1.08);
+}
+
+/* ---- A writeup -------------------------------------------------- */
+
+.folio__title {
+  font-family: var(--font-sans) !important;
+  font-size: var(--step-5) !important;
+  font-weight: 800 !important;
+  font-stretch: 118% !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.035em !important;
+}
+
+.content {
+  h1,
+  h2 {
+    font-weight: 720;
+    font-stretch: 115%;
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    position: relative;
+
+    /* a crimson tick before each section of a writeup */
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 0.55em;
+      height: 0.12em;
+      margin: 0 0.45em 0.22em 0;
+      vertical-align: middle;
+      background: var(--accent);
+    }
+  }
+
+  /* code: a light that follows the pointer along the block's edge */
+  div[class^='language-'],
+  div.highlighter-rouge {
+    transition: box-shadow 400ms var(--ease-out);
+
+    &:hover {
+      box-shadow: 0 0 0 1px var(--line-strong), 0 18px 50px -30px var(--glow);
+    }
+  }
+
+  img {
+    transition: transform 700ms var(--ease-power), filter 500ms ease;
+  }
+}
+
+/* motion: pictures in a writeup are uncovered as they arrive */
+.ym-motion-ready .content img.fx-veil {
+  clip-path: inset(0 0 100% 0);
+  transform: scale(1.04);
+}
+
+.ym-motion-ready .content img.fx-veil.is-in {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+  transition: clip-path 1s var(--ease-power), transform 1.2s var(--ease-power);
+}
+
+/* ---- Reveals (motion) ------------------------------------------- */
+
+/* Split titles: each line is a mask, its words rise through it. The mask
+   clips top and bottom only, so a long word is never cut at the side. */
+.fx-line-mask {
+  overflow: visible clip !important;
+  overflow-clip-margin: 0.12em;
+}
+
+.fx-line {
+  display: block;
+  overflow: visible clip;
+  overflow-clip-margin: 0.12em;
+  padding-bottom: 0.04em;
+  margin-bottom: -0.04em;
+}
+
+/* ---- No footer on Whoami: that page is one screen, nothing under it */
+
+html:has(.whoami-page) .ym-footer {
+  display: none !important;
+}
+
+/* ---- Footer links: a sweep, like everything else ---------------- */
+
+footer.ym-footer {
+  margin-top: clamp(4rem, 10vh, 7rem);
+
+  a {
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
+    transition: background-size 420ms var(--ease-power), color 200ms ease;
+
+    &:hover {
+      color: var(--ink-strong);
+      background-size: 100% 1px;
+    }
+  }
+}
+
+/* ---- The maker's signature, bottom right ------------------------
+   Small on purpose: a crimson diamond, "made by" in mono, and "Xav"
+   with a hand-drawn crimson stroke under it, faint at rest. On hover
+   the stroke draws itself in full, the diamond turns and the name
+   scrambles for a beat (power.js: initXavSig). */
+
+.ym-footer__links {
+  margin-left: auto;
+}
+
+footer.ym-footer a.xav-sig.xav-sig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+  color: var(--ink-faint) !important;
+  text-decoration: none;
+  background: none !important;
+
+  &:hover,
+  &:focus-visible {
+    .xav-sig__tick { transform: rotate(135deg) scale(1.15); }
+    .xav-sig__by { color: var(--ink-muted); }
+    .xav-sig__stroke path { stroke-dashoffset: 0; opacity: 1; }
+  }
+}
+
+.xav-sig__tick {
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  transition: transform 600ms var(--ease-power);
+}
+
+.xav-sig__by {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: color 250ms ease;
+}
+
+.xav-sig__name {
+  position: relative;
+  display: inline-block;
+  min-width: 3ch;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-strong);
+}
+
+.xav-sig__stroke {
+  position: absolute;
+  left: -6%;
+  bottom: -0.42em;
+  width: 112%;
+  height: 0.55em;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0.62;
+    opacity: 0.55;
+    transition: stroke-dashoffset 650ms var(--ease-power), opacity 250ms ease;
+  }
+}
+
+/* small screens: the signature takes its own row, under the rest */
+@media (max-width: 767px) {
+  .ym-footer__links { margin-left: 0; }
+
+  footer.ym-footer a.xav-sig.xav-sig {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xav-sig__stroke path,
+  .xav-sig__tick { transition: none; }
+}
+
+/* ---- Small things ---------------------------------------------- */
+
+#back-to-top {
+  border-color: var(--line-strong);
+  transition: color 200ms ease, border-color 200ms ease, transform 400ms var(--ease-out);
+
+  &:hover {
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    background: var(--accent);
+    transform: translateY(-3px);
+  }
+}
+
+/* The difficulty filter on Writeups: the active pill is crimson. */
+.codex-filter__btn {
+  transition: color 250ms ease, border-color 250ms ease, background-color 250ms ease, transform 300ms var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+/* ---- Section plates --------------------------------------------- */
+
+/* One ink plate behind each section page (Writeups, Projects, Resources,
+   Pentest), on the right, for the whole page: it stays put while the
+   page scrolls and settles to a dim backdrop. Light ink on the dark page
+   (lighten), dark ink on the light one (multiply). */
+.section-head--plate {
+  position: relative;
+}
+
+.section-plate {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: min(60vw, 56rem);
+  height: 100vh;
+  margin: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 75% 45%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 75% at 75% 45%, #000 30%, transparent 78%);
+
+  .section-plate__img {
+    width: 100%;
+    height: 100%;
+    background: 60% 40% / cover no-repeat;
+    filter: grayscale(1) contrast(1.1);
+    opacity: 0.5;
+    mix-blend-mode: lighten;
+  }
+}
+
+html[data-mode='light'] .section-plate .section-plate__img {
+  opacity: 0.38;
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .section-plate .section-plate__img {
+      animation: plate-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+}
+
+@keyframes plate-settle {
+  to { opacity: 0.28; }
+}
+
+@media (max-width: #{$bp-md - 1}) {
+  .section-plate {
+    width: 100vw;
+
+    .section-plate__img {
+      opacity: 0.28;
+    }
+  }
+}
+
+/* ---- A writeup's art, by difficulty ------------------------------ */
+
+/* The tier's plate or loop (_data/archive.yml, ym/art.html) fills the
+   window behind the whole writeup and stays there while it is read:
+   full strength behind the title, then settling to a dim backdrop once
+   the reading starts (a scroll-driven animation where the browser has
+   them; otherwise it simply stays dim). Tinted by tier: the Struggler in
+   steel, the Crimson Omen in red, the Eclipse in red and black. */
+#main-wrapper > .container:has(.folio-art),
+#main-wrapper > .container:has(.section-plate) {
+  position: relative;
+  z-index: 0;
+}
+
+.folio-art {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  .folio-art__still,
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    background-size: cover;
+    background-position: var(--focus, 50% 50%);
+    filter: grayscale(1) contrast(1.12) brightness(0.5);
+    opacity: 0.55;
+  }
+
+  /* keep the reading column calm: the page colour gathers at the left,
+     where the text sits, and at the bottom */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      linear-gradient(90deg, var(--page) 0%, color-mix(in srgb, var(--page) 72%, transparent) 50%, color-mix(in srgb, var(--page) 15%, transparent) 90%),
+      linear-gradient(transparent 60%, color-mix(in srgb, var(--page) 70%, transparent));
+  }
+}
+
+.folio-art--medium::before,
+.folio-art--hard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--accent);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+
+.folio-art--hard::before {
+  opacity: 0.45;
+  background: radial-gradient(circle at 70% 30%, var(--accent), #2a0005 70%);
+}
+
+html[data-mode='light'] .folio-art {
+  --art-dim: 0.3;
+
+  .folio-art__still,
+  video {
+    filter: grayscale(1) contrast(1.05) brightness(1.05);
+    opacity: 0.3;
+  }
+}
+
+html[data-mode='light'] .folio-art--medium::before,
+html[data-mode='light'] .folio-art--hard::before {
+  mix-blend-mode: screen;
+  opacity: 0.14;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .folio-art .folio-art__still,
+    .folio-art video {
+      animation: art-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+  }
+}
+
+/* from full strength behind the title to a dim backdrop for reading */
+@keyframes art-settle {
+  from { opacity: 1; transform: scale(1.04); }
+  to { opacity: var(--art-dim, 0.55); transform: none; }
+}
+
+/* the header reads over the art */
+.folio__head {
+  text-shadow: 0 1px 24px var(--page);
+}
+

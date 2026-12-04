@@ -3,6 +3,7 @@ title: "Ramadan CTF 2026 - Iftar Invite"
 date: 2026-03-16 08:20:00 +0100
 categories: [ramadan_ctf_2026]
 tags: [pwn, ret2libc, rop, writeup, 4n7h4r4x, ramadan_ctf_2026, medium]
+difficulty: medium
 ---
 
 # [ Iftar Invite ] Writeup

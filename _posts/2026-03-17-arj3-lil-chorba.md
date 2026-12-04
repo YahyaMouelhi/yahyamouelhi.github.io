@@ -3,6 +3,7 @@ title: "Ramadan CTF 2026 - Arj3 Lil Chorba"
 date: 2026-03-16 06:00:00 +0100
 categories: [ramadan_ctf_2026]
 tags: [pwn, shellcode, bof, stack, writeup, Nerdicon, ramadan_ctf_2026, medium]
+difficulty: easy
 ---
 
 # [ Arj3 Lil Chorba ] Writeup

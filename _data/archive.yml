@@ -1,0 +1,45 @@
+# =============================================================
+#  Atmosphere plates
+#
+#  Background art used behind section headers and writeup headers.
+#  Files live in assets/img/plates/ and are grayscale WebP / silent
+#  MP4 derived from the `inspirations` folder (see docs/GUIDE.md).
+#
+#  These derive from Berserk manga artwork and fan art supplied by the
+#  site owner. They are copyrighted by their creators; to remove or
+#  replace one, change or delete its entry — every template reads from
+#  here and simply renders no plate when an entry is missing.
+# =============================================================
+
+plates:
+  writeups:  { lg: plate-writeups.webp,  sm: plate-writeups-560.webp,  focus: "50% 40%" }
+  pentest:   { lg: plate-pentest.webp,   sm: plate-pentest-560.webp,   focus: "30% 35%" }
+  projects:  { lg: plate-projects.webp,  sm: plate-projects-480.webp,  focus: "50% 50%" }
+  resources: { lg: plate-resources.webp, sm: plate-resources-560.webp, focus: "60% 50%" }
+  spine:     { lg: plate-spine.webp,     sm: plate-spine.webp,         focus: "50% 50%" }
+
+# The writeups' art, by difficulty tier. Each writeup takes one entry from
+# its tier's list (_includes/ym/art.html picks it from the title, so a
+# writeup always gets the same one): behind its header, and as the preview
+# that follows the pointer over it in lists. Grow a list to vary them more.
+#
+#   img:    a still plate          video + poster:  a silent loop
+#   focus:  object-position of the crop
+#
+#   easy    The Path of the Struggler  the swordsman alone, the long road
+#   medium  The Crimson Omen           the horde, the battlefield
+#   hard    The Eclipse                the eclipse and what comes through it
+tiers:
+  easy:
+    - { video: loop-easy.mp4, poster: loop-easy-poster.webp, focus: "60% 55%" }
+    - { img: plate-pentest.webp, focus: "35% 35%" }
+    - { img: plate-projects.webp, focus: "50% 50%" }
+  medium:
+    - { img: plate-medium.webp, focus: "50% 45%" }
+    - { img: plate-writeups.webp, focus: "50% 40%" }
+    - { img: plate-resources.webp, focus: "60% 50%" }
+  hard:    # order matters: megaman-iac, the only Hard writeup so far, lands on the eclipse loop
+    - { img: plate-ascent.webp, focus: "50% 45%" }
+    - { img: plate-beast.webp, focus: "50% 40%" }
+    - { video: loop-hard.mp4, poster: loop-hard-poster.webp, focus: "50% 32%" }
+    - { img: plate-spine.webp, focus: "50% 40%" }

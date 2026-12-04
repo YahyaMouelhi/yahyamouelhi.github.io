@@ -1,0 +1,65 @@
+<!-- The header: overrides Chirpy's topbar.html, on every page including
+     home. Home and the four sections (no wordmark), search, language
+     and theme.
+     Chirpy's scripts find what they need by id (#sidebar-trigger opens the
+     phone menu, #search-trigger / #search / #search-cancel run the search,
+     #topbar-title is kept for them but not shown). -->
+{%- assign _here = page.url -%}
+{%- assign _is_pentest_post = false -%}
+{%- if page.layout == 'post' -%}
+  {%- if page.tags contains 'pentest' or page.categories contains 'pentest' -%}{%- assign _is_pentest_post = true -%}{%- endif -%}
+{%- endif -%}
+
+<header id="topbar-wrapper" class="masthead" aria-label="Top Bar">
+  <div id="topbar" class="masthead__bar">
+    <nav class="masthead__nav" aria-label="Archive">
+      <ul>
+        <li><a href="{{ '/' | relative_url }}"{% if page.layout == 'home' %} aria-current="page"{% endif %}>{{ site.data.locales[include.lang].tabs.home | default: 'Home' | capitalize }}</a></li>
+        {%- for ch in site.data.gate.chambers -%}
+          {%- assign _cur = false -%}
+          {%- assign _par = false -%}
+          {%- if _here == ch.url -%}{%- assign _cur = true -%}{%- endif -%}
+          {%- if page.layout == 'post' -%}
+            {%- if _is_pentest_post and ch.id == 'pentest' -%}{%- assign _par = true -%}{%- endif -%}
+            {%- if _is_pentest_post == false and ch.id == 'writeups' -%}{%- assign _par = true -%}{%- endif -%}
+          {%- endif -%}
+          {%- if page.layout == 'category' or page.layout == 'categories' or page.layout == 'tag' or page.layout == 'tags' -%}
+            {%- if ch.id == 'writeups' -%}{%- assign _par = true -%}{%- endif -%}
+          {%- endif -%}
+        <li><a href="{{ ch.url | relative_url }}"{% if _cur %} aria-current="page"{% elsif _par %} class="is-parent"{% endif %}>{{ site.data.locales[include.lang].tabs[ch.id] | default: ch.id | capitalize }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div id="topbar-title" class="ym-sr">
+      {%- if page.layout == 'home' -%}{{ site.title }}{%- elsif page.layout == 'post' -%}Writeup{%- else -%}{{ page.title }}{%- endif -%}
+    </div>
+
+    <div class="masthead__tools">
+      <button type="button" id="search-trigger" class="masthead__btn" aria-label="Search the archive">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></svg>
+      </button>
+
+      <search id="search" class="masthead__search">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></svg>
+        <input
+          class="form-control"
+          id="search-input"
+          type="search"
+          aria-label="Search the archive"
+          autocomplete="off"
+          placeholder="Search writeups, tags, tools"
+        >
+      </search>
+      <button type="button" class="masthead__cancel" id="search-cancel">
+        {{- site.data.locales[include.lang].search.cancel | default: 'Cancel' -}}
+      </button>
+
+      {% include ym/controls.html %}
+
+      <button type="button" id="sidebar-trigger" class="masthead__btn masthead__menu" aria-label="Open the menu" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h16M4 16h16" /></svg>
+      </button>
+    </div>
+  </div>
+</header>

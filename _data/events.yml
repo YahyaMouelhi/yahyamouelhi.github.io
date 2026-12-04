@@ -1,0 +1,7 @@
+# The name each event is shown under, keyed by the category its writeups
+# carry (e.g. categories: [ramadan_ctf_2026]). The names follow the
+# writeups' own titles. An event missing here is shown from its key, with
+# underscores and hyphens read as spaces.
+friendly-isi-2025: Friendly Securinets ISI 2025
+cybermaze_v5: CyberMaze 5
+ramadan_ctf_2026: Ramadan CTF 2026

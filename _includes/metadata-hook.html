@@ -1,16 +1,54 @@
 <!-- =============================================================
   _includes/metadata-hook.html
   Chirpy loads this automatically at the end of <head>.
-  No core files modified.
+  No core theme files are modified by it.
   ============================================================= -->
 
-<!-- Fonts: preconnect + load -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+{% include ym/boot.html %}
 
-<!-- 4N7H4R4X theme stylesheet -->
-<link rel="stylesheet" href="{{ '/assets/css/offsec.css' | relative_url }}">
+<!-- Type: Archivo (variable weight and width: titles, text, interface),
+     JetBrains Mono (code), Road Rage (the wordmark only). All self-hosted
+     in assets/fonts/, so nothing waits on a font service. -->
+<link rel="preload" href="{{ '/assets/fonts/road-rage/road-rage-mark.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/archivo/archivo-var.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 
-<!-- Custom cursor (dot+ring, trail particles, magnetic hover, click ripple) -->
-<script src="{{ '/assets/js/cursor.js' | relative_url }}" defer></script>
+<!-- The archive's stylesheet -->
+{%- comment -%} ?v= changes with every build, so a deploy never pairs new HTML with a cached old script or stylesheet. {%- endcomment -%}
+{%- capture _v -%}{{ site.time | date: '%s' }}{%- endcapture -%}
+<link rel="stylesheet" href="{{ '/assets/css/ym.css' | relative_url }}?v={{ _v }}">
+
+<!-- Settings read by the scripts below -->
+{%- assign _tr = site.data.translation -%}
+<script type="application/json" id="ym-config">
+{
+  "base": {{ site.baseurl | default: '' | jsonify }},
+  "source": {{ _tr.source | default: site.lang | default: 'en' | jsonify }},
+  "provider": {{ _tr.provider | default: 'google' | jsonify }},
+  "endpoint": {{ _tr.endpoint.url | default: '' | jsonify }},
+  "fallback": {{ _tr.fallback | default: '' | jsonify }},
+  "languages": {{ '/assets/js/ym/languages.json' | relative_url | jsonify }},
+  "layout": {{ page.layout | jsonify }}
+}
+</script>
+
+<script src="{{ '/assets/js/ym/site.js' | relative_url }}?v={{ _v }}" defer></script>
+{%- comment -%}
+  The motion layer: GSAP with ScrollTrigger, SplitText and ScrambleText
+  (GreenSock standard licence, free to use), vendored in assets/js/vendor/
+  so no CDN is needed. (lenis.min.js there is no longer loaded: native
+  scrolling felt quicker.) power.js drives them; eclipse.js
+  (the WebGL hero) is the home page's. Each is deferred and optional:
+  without them every page is complete and still.
+{%- endcomment -%}
+<script src="{{ '/assets/js/vendor/gsap.min.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/vendor/ScrollTrigger.min.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/vendor/SplitText.min.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/vendor/ScrambleTextPlugin.min.js' | relative_url }}" defer></script>
+{%- if page.layout == 'home' %}
+<script src="{{ '/assets/js/ym/eclipse.js' | relative_url }}?v={{ _v }}" defer></script>
+{%- endif %}
+<script src="{{ '/assets/js/ym/power.js' | relative_url }}?v={{ _v }}" defer></script>
+{%- if page.url == '/whoami/' %}
+<script src="{{ '/assets/js/ym/term.js' | relative_url }}?v={{ _v }}" defer></script>
+{%- endif %}
+<script src="{{ '/assets/js/ym/translate.js' | relative_url }}?v={{ _v }}" defer></script>

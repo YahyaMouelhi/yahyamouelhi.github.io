@@ -1,0 +1,11 @@
+# Overrides one key of Chirpy's own _data/origin/cors.yml (Jekyll deep-merges
+# a theme's data with the site's, so every other entry, including the CDN
+# library versions, still comes from the installed theme).
+#
+# Chirpy links this URL as a render-blocking stylesheet in <head>. Its Lato
+# and Source Sans are not used by this site's design, and when Google Fonts is
+# slow or unreachable a blocking stylesheet holds the whole page blank until
+# the browser gives up (measured: first paint at 30 s). An empty inline
+# stylesheet costs nothing; the fonts the site does use are loaded without
+# blocking in _includes/metadata-hook.html.
+webfonts: "data:text/css,"

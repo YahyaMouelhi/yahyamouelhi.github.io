@@ -1,0 +1,10 @@
+name = "ym-translate"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Comma-separated origins allowed to call the proxy.
+ALLOW_ORIGIN = "https://yahyamouelhi.github.io"
+
+# The DeepL key is a secret, never a var:
+#   npx wrangler secret put DEEPL_KEY

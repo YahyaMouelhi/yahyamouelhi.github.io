@@ -1,0 +1,31 @@
+{%- comment -%}
+  Pick a writeup's art from its difficulty tier (_data/archive.yml).
+
+    {% include ym/tier.html post=post %}
+    {% include ym/art.html post=post %}
+
+  Needs ym_tier (from tier.html). Sets, in the calling scope:
+    ym_art         the chosen entry, or nil
+    ym_art_still   URL of a picture of it (the plate, or the loop's poster)
+    ym_art_video   URL of the loop, or ''
+  The choice comes from the title's length and the day of the month, so a
+  writeup always gets the same art and neighbours tend to differ.
+{%- endcomment -%}
+{%- assign ym_art = nil -%}
+{%- assign ym_art_still = '' -%}
+{%- assign ym_art_video = '' -%}
+{%- if ym_tier != '' -%}
+  {%- assign _ym_pool = site.data.archive.tiers[ym_tier] -%}
+  {%- if _ym_pool and _ym_pool.size > 0 -%}
+    {%- assign _ym_day = include.post.date | date: '%-d' | plus: 0 -%}
+    {%- assign _ym_i = include.post.title | size | times: 7 | plus: _ym_day | modulo: _ym_pool.size -%}
+    {%- assign ym_art = _ym_pool[_ym_i] -%}
+    {%- assign _ym_dir = '/assets/img/plates/' | relative_url -%}
+    {%- if ym_art.video -%}
+      {%- assign ym_art_video = _ym_dir | append: ym_art.video -%}
+      {%- assign ym_art_still = _ym_dir | append: ym_art.poster -%}
+    {%- else -%}
+      {%- assign ym_art_still = _ym_dir | append: ym_art.img -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

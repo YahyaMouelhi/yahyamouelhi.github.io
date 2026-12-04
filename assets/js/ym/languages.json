@@ -1,0 +1,5 @@
+---
+layout: null
+sitemap: false
+---
+{{ site.data.translation.google_languages | jsonify }}

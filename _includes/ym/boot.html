@@ -1,0 +1,68 @@
+{%- comment -%}
+  Runs inside <head>, before the first paint.
+
+  - Theme: saved choice (localStorage "ym-theme") or the operating system's,
+    always written to <html data-mode> so CSS never guesses. Chirpy keeps its
+    own copy in sessionStorage "mode"; it is kept in step so Chirpy's widgets
+    (Mermaid, comments) agree, and an old session choice is adopted once.
+  - Motion: "ym-motion" says the reader has not asked for less motion, so
+    the motion layer (power.js) may hide what it is about to animate.
+  - Writeups: <html data-tier> carries the difficulty, and "ym-intro" arms the
+    entrance sequence only for a fresh navigation with motion allowed.
+  - Home: "ym-gate-intro" arms the hero's entrance (the Atelier painted in,
+    about two seconds, never in the way) once per session, on a fresh
+    navigation; any other visit gets the short "ym-gate-quick" fade.
+  - Page transitions: the cross-document view transition is CSS only
+    (_sass/ym/_base.scss). When the browser abandons one (the tab was
+    hidden mid-navigation, say) it rejects the transition's promises; they
+    are caught here so that does not surface as an uncaught error.
+  - Language: "ym-translating" is set early when a translation will run, so
+    the ribbon can show progress from the first paint.
+
+  Written without // comments or reliance on newlines: Chirpy's production
+  HTML compressor joins lines.
+{%- endcomment -%}
+{%- if page.layout == 'post' -%}{%- include ym/tier.html post=page -%}{%- endif -%}
+<script>
+(function (d, w) {
+  var r = d.documentElement, m = null, s = null, l = null, n = null;
+  try {
+    m = localStorage.getItem('ym-theme');
+    if (m !== 'dark' && m !== 'light') {
+      s = sessionStorage.getItem('mode');
+      if (s === 'dark' || s === 'light') { m = s; localStorage.setItem('ym-theme', s); }
+    }
+  } catch (e) {}
+  if (m !== 'dark' && m !== 'light') {
+    m = w.matchMedia && w.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  r.setAttribute('data-mode', m);
+  try { sessionStorage.setItem('mode', m); } catch (e) {}
+  r.classList.add('ym-js');
+  if (!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) { r.classList.add('ym-motion'); }
+  {%- if page.layout == 'post' and ym_tier != '' %}
+  r.setAttribute('data-tier', '{{ ym_tier }}');
+  {%- endif %}
+  {%- if page.layout == 'home' %}
+  try { n = performance.getEntriesByType('navigation')[0]; } catch (e) {}
+  if (!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    try { s = sessionStorage.getItem('ym-gate'); sessionStorage.setItem('ym-gate', '1'); } catch (e) { s = '1'; }
+    r.classList.add(!s && !(n && n.type !== 'navigate') && !location.hash ? 'ym-gate-intro' : 'ym-gate-quick');
+  }
+  {%- endif %}
+  {%- if page.layout == 'post' %}
+  try { n = performance.getEntriesByType('navigation')[0]; } catch (e) {}
+  if (!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) && !(n && n.type !== 'navigate') && !location.hash) {
+    r.classList.add('ym-intro');
+  }
+  {%- endif %}
+  function quiet(e) {
+    var t = e.viewTransition, f = function () {};
+    if (t) { t.ready.catch(f); t.finished.catch(f); if (t.updateCallbackDone) { t.updateCallbackDone.catch(f); } }
+  }
+  w.addEventListener('pageswap', quiet);
+  w.addEventListener('pagereveal', quiet);
+  try { l = localStorage.getItem('ym-lang'); } catch (e) {}
+  if (l && l !== '{{ site.data.translation.source | default: site.lang | default: "en" }}') { r.classList.add('ym-translating'); }
+})(document, window);
+</script>

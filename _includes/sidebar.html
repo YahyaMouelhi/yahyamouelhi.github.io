@@ -1,0 +1,52 @@
+<!-- The phone menu: overrides Chirpy's sidebar.html. Hidden on wide
+     screens, where the header carries the sections; below that, Chirpy's
+     own script slides it in from #sidebar-trigger and out again from the
+     mask. Same id, so that behaviour is unchanged. -->
+{%- assign _is_pentest_post = false -%}
+{%- if page.layout == 'post' -%}
+  {%- if page.tags contains 'pentest' or page.categories contains 'pentest' -%}{%- assign _is_pentest_post = true -%}{%- endif -%}
+{%- endif -%}
+
+<aside aria-label="Sidebar" id="sidebar" class="drawer">
+  <nav class="drawer__nav" aria-label="Archive menu">
+    <ul>
+      <li><a href="{{ '/' | relative_url }}"{% if page.layout == 'home' %} aria-current="page"{% endif %}>{{ site.data.locales[include.lang].tabs.home | capitalize }}</a></li>
+      {%- comment -%} The five sections, in the header's order (_data/gate.yml). {%- endcomment -%}
+      {%- assign _ch_urls = '' | split: '' -%}
+      {%- for ch in site.data.gate.chambers -%}
+        {%- assign _ch_urls = _ch_urls | push: ch.url -%}
+        {%- assign _cur = false -%}
+        {%- assign _par = false -%}
+        {%- if ch.url == page.url -%}{%- assign _cur = true -%}{%- endif -%}
+        {%- if page.layout == 'post' -%}
+          {%- if _is_pentest_post and ch.url == '/pentest/' -%}{%- assign _par = true -%}{%- endif -%}
+          {%- if _is_pentest_post == false and ch.url == '/writeups/' -%}{%- assign _par = true -%}{%- endif -%}
+        {%- endif -%}
+        {%- if page.layout == 'category' or page.layout == 'tag' -%}
+          {%- if ch.url == '/writeups/' -%}{%- assign _par = true -%}{%- endif -%}
+        {%- endif -%}
+      <li><a href="{{ ch.url | relative_url }}"{% if _cur %} aria-current="page"{% elsif _par %} class="is-parent"{% endif %}>{{ site.data.locales[include.lang].tabs[ch.id] | default: ch.id | capitalize }}</a></li>
+      {%- endfor -%}
+      {%- comment -%} Then Chirpy's other tabs (categories, tags …). {%- endcomment -%}
+      {%- assign _rest = '' | split: '' -%}
+      {%- for tab in site.tabs -%}
+        {%- unless _ch_urls contains tab.url -%}{%- assign _rest = _rest | push: tab -%}{%- endunless -%}
+      {%- endfor -%}
+      {%- if _rest.size > 0 -%}<li class="drawer__break" aria-hidden="true"></li>{%- endif -%}
+      {%- for tab in _rest -%}
+        {%- capture tab_name -%}{{ tab.url | split: '/' }}{%- endcapture -%}
+      <li><a class="drawer__minor" href="{{ tab.url | relative_url }}"{% if tab.url == page.url %} aria-current="page"{% endif %}>{{ site.data.locales[include.lang].tabs[tab_name] | default: tab.title | capitalize }}</a></li>
+      {%- endfor -%}
+    </ul>
+  </nav>
+
+  <ul class="drawer__elsewhere" aria-label="Elsewhere">
+    {%- if site.github.username -%}
+    <li><a href="https://github.com/{{ site.github.username }}" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+    {%- endif -%}
+    {%- for l in site.social.links -%}
+      {%- if l contains 'linkedin.com' -%}<li><a href="{{ l }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>{%- endif -%}
+    {%- endfor -%}
+    <li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li>
+  </ul>
+</aside>

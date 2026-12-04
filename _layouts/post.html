@@ -1,0 +1,235 @@
+---
+layout: default
+panel_includes:
+  - toc
+tail_includes:
+  - related-posts
+  - post-nav
+script_includes:
+  - comment
+---
+
+{%- comment -%}
+  Writeup layout — overrides Chirpy's post.html.
+  Adds the folio header: the difficulty (its sigil, rating and name), the
+  event, the title and Chirpy's meta line, over the art of its difficulty
+  tier (one plate or loop from _data/archive.yml, via ym/art.html). On a fresh visit the header
+  plays a short entrance in the character of its difficulty (see
+  _sass/ym/_writeup.scss); the text below is readable from the first
+  frame. Everything Chirpy's scripts rely on (TOC bar, popup, .content,
+  tail) is kept as it was.
+{%- endcomment -%}
+
+{% include lang.html %}
+
+{% include toc-status.html %}
+
+{%- include ym/tier.html post=page -%}
+{%- include ym/art.html post=page -%}
+{%- assign _event_key = page.categories | first | default: '' -%}
+{%- assign _event = site.data.events[_event_key] -%}
+{%- unless _event -%}{%- assign _event = _event_key | replace: '_', ' ' | replace: '-', ' ' -%}{%- endunless -%}
+
+<article class="px-1 folio{% if ym_tier != '' %} folio--{{ ym_tier }}{% endif %}" data-toc="{{ enable_toc }}" data-tier="{{ ym_tier | default: 'none' }}">
+  {%- if ym_art -%}
+  {%- comment -%}
+    The tier's art behind the header (see _data/archive.yml). Decorative.
+    Stills are backgrounds, not <img>: Chirpy turns images in a writeup
+    into lightbox links.
+  {%- endcomment -%}
+  <figure class="folio-art folio-art--{{ ym_tier }}" aria-hidden="true" style="--focus: {{ ym_art.focus | default: '50% 50%' }}">
+    {%- if ym_art_video != '' -%}
+    <video muted loop playsinline preload="none" poster="{{ ym_art_still }}" data-loop>
+      <source src="{{ ym_art_video }}" type="video/mp4">
+    </video>
+    {%- else -%}
+    <div class="folio-art__still" style="background-image: url('{{ ym_art_still }}')"></div>
+    {%- endif -%}
+  </figure>
+  {%- endif -%}
+  <header class="folio__head">
+    <div class="folio__opening">
+      {%- if ym_tier != '' or _event != '' -%}
+      <div class="folio__kicker">
+        {%- if ym_tier != '' -%}
+          {%- include ym/sigil.html tier=ym_tier ascending=ym_ascending size=64 class='folio__sigil' -%}
+        {%- endif -%}
+        <div class="folio__kicker-text">
+          {%- if ym_tier != '' -%}
+          <p class="folio__tier">
+            <span class="ym-sr">Difficulty: </span><span class="folio__rating">{{ ym_label }}</span>
+            <span class="folio__tier-name">{{ ym_tier_name }}</span>
+          </p>
+          {%- endif -%}
+          {%- if _event != '' -%}
+          <p class="folio__event">
+            <a href="{{ site.baseurl }}/categories/{{ _event_key | slugify | url_encode }}/">{{ _event }}</a>
+          </p>
+          {%- endif -%}
+        </div>
+      </div>
+      {%- endif -%}
+
+      <h1 class="folio__title" data-toc-skip>{{ page.title | strip }}</h1>
+      {% if page.description %}
+        <p class="post-desc folio__desc">{{ page.description }}</p>
+      {% endif %}
+
+      <div class="post-meta folio__meta text-muted">
+        <!-- published date -->
+        <span>
+          {{ site.data.locales[lang].post.posted }}
+          {% include datetime.html date=page.date tooltip=true lang=lang %}
+        </span>
+
+        <!-- lastmod date -->
+        {% if page.last_modified_at and page.last_modified_at != page.date %}
+          <span>
+            {{ site.data.locales[lang].post.updated }}
+            {% include datetime.html date=page.last_modified_at tooltip=true lang=lang %}
+          </span>
+        {% endif %}
+
+        <span>
+          {% if page.author %}
+            {% assign authors = page.author %}
+          {% elsif page.authors %}
+            {% assign authors = page.authors %}
+          {% endif %}
+
+          {{ site.data.locales[lang].post.written_by }}
+
+          <em>
+            {% if authors %}
+              {% for author in authors %}
+                {% if site.data.authors[author].url -%}
+                  <a href="{{ site.data.authors[author].url }}">{{ site.data.authors[author].name }}</a>
+                {%- else -%}
+                  {{ site.data.authors[author].name }}
+                {%- endif %}
+                {% unless forloop.last %}{{ '</em>, <em>' }}{% endunless %}
+              {% endfor %}
+            {% else %}
+              <a href="{{ site.social.links[0] }}" translate="no">{{ site.social.name }}</a>
+            {% endif %}
+          </em>
+        </span>
+
+        <!-- pageviews -->
+        {% if site.pageviews.provider and site.analytics[site.pageviews.provider].id %}
+          <span>
+            <em id="pageviews">
+              <i class="fas fa-spinner fa-spin small"></i>
+            </em>
+            {{ site.data.locales[lang].post.pageview_measure }}
+          </span>
+        {% endif %}
+
+        <!-- read time -->
+        {% include read-time.html content=content prompt=true lang=lang %}
+      </div>
+    </div>
+
+    {% if page.image %}
+      {% capture src %}src="{{ page.image.path | default: page.image }}"{% endcapture %}
+      {% capture class %}class="preview-img{% if page.image.no_bg %}{{ ' no-bg' }}{% endif %}"{% endcapture %}
+      {% capture alt %}alt="{{ page.image.alt | xml_escape | default: "Preview Image" }}"{% endcapture %}
+
+      {% if page.image.lqip %}
+        {%- capture lqip -%}lqip="{{ page.image.lqip }}"{%- endcapture -%}
+      {% endif %}
+
+      <div class="mt-3 mb-3">
+        <img {{ src }} {{ class }} {{ alt }} w="1200" h="630" {{ lqip }}>
+        {%- if page.image.alt -%}
+          <figcaption class="text-center pt-2 pb-2">{{ page.image.alt }}</figcaption>
+        {%- endif -%}
+      </div>
+    {% endif %}
+  </header>
+
+  {% if enable_toc %}
+    <div id="toc-bar" class="d-flex align-items-center justify-content-between invisible">
+      <span class="label text-truncate">{{ page.title }}</span>
+      <button type="button" class="toc-trigger btn me-1" aria-label="Contents">
+        <i class="fa-solid fa-list-ul fa-fw" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <button id="toc-solo-trigger" type="button" class="toc-trigger btn btn-outline-secondary btn-sm">
+      <span class="label ps-2 pe-1">{{- site.data.locales[lang].panel.toc -}}</span>
+      <i class="fa-solid fa-angle-right fa-fw" aria-hidden="true"></i>
+    </button>
+
+    <dialog id="toc-popup" class="p-0">
+      <div class="header d-flex flex-row align-items-center justify-content-between">
+        <div class="label text-truncate py-2 ms-4">{{- page.title -}}</div>
+        <button id="toc-popup-close" type="button" class="btn mx-1 my-1 opacity-75" aria-label="Close contents">
+          <i class="fas fa-close" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="toc-popup-content" class="px-4 py-3 pb-4"></div>
+    </dialog>
+  {% endif %}
+
+  <div class="content">
+    {{ content }}
+  </div>
+
+  {%- if ym_tier != '' -%}
+  <div class="folio__finis" aria-hidden="true">
+    {%- include ym/sigil.html tier=ym_tier size=24 -%}
+  </div>
+  {%- endif -%}
+
+  <div class="post-tail-wrapper text-muted">
+    <!-- categories -->
+    {% if page.categories.size > 0 %}
+      <div class="post-meta mb-3">
+        <i class="far fa-folder-open fa-fw me-1" aria-hidden="true"></i>
+        {% for category in page.categories %}
+          <a href="{{ site.baseurl }}/categories/{{ category | slugify | url_encode }}/">{{ category }}</a>
+          {%- unless forloop.last -%},{%- endunless -%}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- tags -->
+    {% if page.tags.size > 0 %}
+      <div class="post-tags">
+        <i class="fa fa-tags fa-fw me-1" aria-hidden="true"></i>
+        {% for tag in page.tags %}
+          <a
+            href="{{ site.baseurl }}/tags/{{ tag | slugify | url_encode }}/"
+            class="post-tag no-text-decoration"
+          >
+            {{- tag -}}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div
+      class="
+        post-tail-bottom
+        d-flex justify-content-between align-items-center mt-5 pb-2
+      "
+    >
+      <div class="license-wrapper">
+        {% if site.data.locales[lang].copyright.license.template %}
+          {% capture _replacement %}
+        <a href="{{ site.data.locales[lang].copyright.license.link }}">
+          {{ site.data.locales[lang].copyright.license.name }}
+        </a>
+        {% endcapture %}
+
+          {{ site.data.locales[lang].copyright.license.template | replace: ':LICENSE_NAME', _replacement }}
+        {% endif %}
+      </div>
+
+      {% include post-sharing.html lang=lang %}
+    </div>
+    <!-- .post-tail-bottom -->
+  </div>
+  <!-- div.post-tail-wrapper -->
+</article>

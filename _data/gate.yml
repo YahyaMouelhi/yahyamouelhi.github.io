@@ -1,0 +1,25 @@
+# =============================================================
+#  The sections in the header, in the order shown. Resources is
+#  left out on purpose: its page still exists, it is just not linked
+#  from the header or the home page.
+#
+#  Read by _includes/topbar.html (the header's links),
+#  _includes/sidebar.html (the phone menu) and _layouts/home.html
+#  (the index under the hero), so the order is the same everywhere.
+#
+#    id:   key; the label comes from _data/locales/<lang>.yml (tabs)
+#    url:  the section's page
+#
+#  The one-line notes beside each section on the home page live in
+#  the home layout, because most of them count real entries.
+# =============================================================
+
+chambers:
+  - id: writeups
+    url: /writeups/
+  - id: projects
+    url: /projects/
+  - id: pentest
+    url: /pentest/
+  - id: whoami
+    url: /whoami/

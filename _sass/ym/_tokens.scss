@@ -1,0 +1,355 @@
+/* =============================================================
+   Tokens: the archive's palette, type and rhythm.
+
+   One system, two lights. The interface is neutral: an off-white
+   "chalk" by day, a "graphite" near-black by night, ink and greys
+   between them, and a single muted crimson used sparingly (the bead
+   of paint in the Atelier, the hardest difficulty, a hovered link).
+   Colour lives in the artwork, not in the chrome.
+
+   Contrast on the page colour (WCAG 2, measured):
+     chalk     text 14.0, headings 16.4, muted 6.1, faint 4.7,
+               crimson 7.2, steel 7.3
+     graphite  text 12.7, headings 16.1, muted 6.8, faint 4.5,
+               crimson 4.9, steel 8.4
+
+   Two names (--rubric, --gilt) come from the archive's earlier,
+   Berserk-coloured system and are kept so every component keeps
+   working; their values are now neutral:
+     --rubric  readable crimson, for the few things that are red
+     --gilt    the secondary tone (steel): focus rings, quiet hovers
+   ============================================================= */
+
+/* Road Rage: the 4N7H4R4X wordmark only (see _base.scss). */
+$font-display: 'Road Rage', 'Archivo', system-ui, sans-serif;
+/* Archivo (variable: weight 100-900, width 62-125%) carries everything but
+   code; titles use its expanded widths, so one file does the work of three. */
+$font-serif:   'Archivo', 'Helvetica Neue', Arial, system-ui, sans-serif;
+$font-sans:    'Archivo', 'Helvetica Neue', Arial, system-ui, sans-serif;
+$font-mono:    'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+/* Breakpoints mirror Chirpy's so the two layers agree. */
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 850px;
+$bp-xl: 1200px;
+$bp-xxxl: 1650px;
+
+:root {
+  --font-display: #{$font-display};
+  --font-serif: #{$font-serif};
+  --font-sans: #{$font-sans};
+  --font-text: #{$font-sans};   /* reading text and interface */
+  --font-caps: #{$font-sans};   /* labels (sentence case, never all caps) */
+  --font-mono: #{$font-mono};
+
+  /* Type: a 17px reading size; titles in Newsreader at light weights,
+     so size carries hierarchy without shouting. */
+  --step--2: 0.78rem;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: clamp(1.2rem, 1.12rem + 0.3vw, 1.35rem);
+  --step-2: clamp(1.45rem, 1.3rem + 0.6vw, 1.8rem);
+  --step-3: clamp(1.9rem, 1.55rem + 1.4vw, 2.6rem);
+  --step-4: clamp(2.3rem, 1.7rem + 2.4vw, 3.5rem);
+  --step-5: clamp(2.6rem, 1.8rem + 3.4vw, 4.6rem);
+  --step-6: clamp(3.2rem, 1rem + 8.2vw, 9.5rem);   /* hero and section titles */
+  --step-7: clamp(4rem, 0.5rem + 13vw, 15rem);     /* the outro wordmark */
+
+  --measure: 66ch;
+  --wrap: 76rem;           /* widest content */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --ease-ink: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-blade: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);      /* quick start, long settle */
+  --ease-drop: cubic-bezier(0.55, 0, 0.1, 1);
+  --t-hover: 240ms;
+  --t-reveal: 700ms;
+  --t-quick: 150ms;
+  --t-theme: 360ms;
+  --ease-power: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+/* ---- Graphite (dark) ------------------------------------------- */
+@mixin abyss {
+  color-scheme: dark;
+
+  --page: #08080a;
+  --page-deep: #000;
+  --surface: #111114;
+  --surface-2: #19191d;
+  --line: rgba(236, 234, 228, 0.09);
+  --line-strong: rgba(236, 234, 228, 0.2);
+  --engrave-hi: rgba(236, 234, 228, 0.05);
+  --engrave-lo: rgba(0, 0, 0, 0.5);
+
+  --ink: #d8d6d0;
+  --ink-strong: #f5f3ee;
+  --ink-muted: #a09d96;
+  --ink-faint: #84817b;
+  --steel-ink: #a9adb3;
+
+  --rubric: #ff4453;
+  --rubric-mark: #e3202e;
+  --accent: #ff2e3e;
+  --accent-ink: #0a0a0b;
+  --glow: rgba(255, 46, 62, 0.35);
+  --gilt: #a9adb3;
+  --gilt-soft: rgba(169, 173, 179, 0.18);
+  --blood-wash: rgba(255, 46, 62, 0.12);
+
+  --link: #f5f3ee;
+  --link-rule: rgba(245, 243, 238, 0.3);
+  --link-hover: #ff4453;
+  --focus: #c9ccd1;
+
+  --code-bg: #0f0f12;
+  --code-ink: #d9d7d1;
+  --inline-code-bg: rgba(236, 234, 228, 0.07);
+
+  --shadow-deep: 0 24px 48px -28px rgba(0, 0, 0, 0.85);
+
+  --head-bg: rgba(8, 8, 10, 0.94);
+
+  /* Chirpy's own variables, so untouched components follow along. */
+  --main-bg: var(--page);
+  --mask-bg: #000;
+  --main-border-color: var(--line);
+  --text-color: var(--ink);
+  --text-muted-color: var(--ink-muted);
+  --text-muted-highlight-color: var(--ink-strong);
+  --heading-color: var(--ink-strong);
+  --label-color: var(--ink-muted);
+  --blockquote-border-color: var(--line-strong);
+  --blockquote-text-color: var(--ink-muted);
+  --link-color: var(--link);
+  --link-underline-color: var(--link-rule);
+  --button-bg: var(--surface);
+  --btn-border-color: var(--line-strong);
+  --btn-backtotop-color: var(--ink-strong);
+  --btn-backtotop-border-color: var(--line-strong);
+  --btn-box-shadow: transparent;
+  --card-bg: var(--surface);
+  --card-header-bg: var(--surface-2);
+  --card-hover-bg: var(--surface-2);
+  --card-shadow: none;
+  --site-title-color: var(--ink-strong);
+  --site-subtitle-color: var(--ink-muted);
+  --sidebar-bg: var(--page);
+  --sidebar-border-color: var(--line);
+  --sidebar-muted-color: var(--ink-muted);
+  --sidebar-active-color: var(--ink-strong);
+  --sidebar-hover-bg: transparent;
+  --sidebar-btn-bg: transparent;
+  --sidebar-btn-color: var(--ink-muted);
+  --avatar-border-color: var(--line-strong);
+  --topbar-bg: var(--head-bg);
+  --topbar-text-color: var(--ink-strong);
+  --search-border-color: var(--line-strong);
+  --search-icon-color: var(--ink-faint);
+  --input-focus-border-color: var(--ink-muted);
+  --post-list-text-color: var(--ink);
+  --btn-patinator-text-color: var(--ink-muted);
+  --btn-paginator-hover-color: var(--surface-2);
+  --toc-highlight: var(--ink-strong);
+  --toc-popup-border-color: var(--line-strong);
+  --tag-hover: var(--surface-2);
+  --tb-odd-bg: rgba(236, 234, 228, 0.025);
+  --tb-even-bg: transparent;
+  --tb-border-color: var(--line);
+  --footnote-target-bg: var(--blood-wash);
+  --btn-share-color: var(--ink-muted);
+  --btn-share-hover-color: var(--ink-strong);
+  --kbd-wrap-color: var(--line-strong);
+  --kbd-text-color: var(--ink-strong);
+  --kbd-bg-color: var(--surface-2);
+  --prompt-text-color: var(--ink);
+  --prompt-tip-bg: rgba(122, 150, 110, 0.1);
+  --prompt-tip-icon-color: #95ad87;
+  --prompt-info-bg: rgba(140, 150, 165, 0.09);
+  --prompt-info-icon-color: #a9b3c2;
+  --prompt-warning-bg: rgba(190, 160, 100, 0.09);
+  --prompt-warning-icon-color: #c3aa74;
+  --prompt-danger-bg: rgba(179, 39, 47, 0.12);
+  --prompt-danger-icon-color: var(--rubric);
+  --tag-border: var(--line-strong);
+  --tag-shadow: transparent;
+  --dash-color: var(--line-strong);
+  --search-tag-bg: var(--surface-2);
+  --categories-border: var(--line);
+  --categories-hover-bg: var(--surface-2);
+  --categories-icon-hover-color: var(--ink-strong);
+  --timeline-node-bg: var(--ink-faint);
+  --timeline-color: var(--line-strong);
+  --timeline-year-dot-color: var(--rubric);
+  --language-border-color: var(--line);
+  --highlight-bg-color: var(--code-bg);
+  --highlighter-rouge-color: var(--ink-strong);
+  --highlight-lineno-color: #5f5d59;
+  --code-color: var(--code-ink);
+  --code-header-text-color: var(--ink-faint);
+  --code-header-muted-color: var(--line-strong);
+  --code-header-icon-color: var(--ink-faint);
+  --clipboard-checked-color: #95ad87;
+  --filepath-text-color: var(--ink);
+  --checkbox-color: var(--ink-faint);
+  --checkbox-checked-color: var(--ink-strong);
+}
+
+/* ---- Chalk (light) --------------------------------------------- */
+@mixin vellum {
+  color-scheme: light;
+
+  --page: #edebe5;
+  --page-deep: #e2dfd7;
+  --surface: #e5e2db;
+  --surface-2: #dbd8d0;
+  --line: rgba(24, 23, 27, 0.12);
+  --line-strong: rgba(24, 23, 27, 0.24);
+  --engrave-hi: rgba(255, 255, 255, 0.6);
+  --engrave-lo: rgba(24, 23, 27, 0.12);
+
+  --ink: #1d1c20;
+  --ink-strong: #09090a;
+  --ink-muted: #56534f;
+  --ink-faint: #67645f;
+  --steel-ink: #4b4f55;
+
+  --rubric: #b8101c;
+  --rubric-mark: #c8141f;
+  --accent: #d0101d;
+  --accent-ink: #f5f3ee;
+  --glow: rgba(208, 16, 29, 0.22);
+  --gilt: #4b4f55;
+  --gilt-soft: rgba(75, 79, 85, 0.14);
+  --blood-wash: rgba(208, 16, 29, 0.08);
+
+  --link: #09090a;
+  --link-rule: rgba(9, 9, 10, 0.28);
+  --link-hover: #b8101c;
+  --focus: #4b4f55;
+
+  --code-bg: #e5e2db;
+  --code-ink: #232226;
+  --inline-code-bg: rgba(24, 23, 27, 0.06);
+
+  --shadow-deep: 0 24px 48px -30px rgba(24, 23, 27, 0.35);
+
+  --head-bg: rgba(237, 235, 229, 0.95);
+
+  --main-bg: var(--page);
+  --mask-bg: #d9d6cf;
+  --main-border-color: var(--line);
+  --text-color: var(--ink);
+  --text-muted-color: var(--ink-muted);
+  --text-muted-highlight-color: var(--ink-strong);
+  --heading-color: var(--ink-strong);
+  --label-color: var(--ink-muted);
+  --blockquote-border-color: var(--line-strong);
+  --blockquote-text-color: var(--ink-muted);
+  --link-color: var(--link);
+  --link-underline-color: var(--link-rule);
+  --button-bg: var(--surface);
+  --btn-border-color: var(--line-strong);
+  --btn-backtotop-color: var(--ink-strong);
+  --btn-backtotop-border-color: var(--line-strong);
+  --btn-box-shadow: transparent;
+  --card-bg: var(--surface);
+  --card-header-bg: var(--surface-2);
+  --card-hover-bg: var(--surface-2);
+  --card-shadow: none;
+  --site-title-color: var(--ink-strong);
+  --site-subtitle-color: var(--ink-muted);
+  --sidebar-bg: var(--page);
+  --sidebar-border-color: var(--line);
+  --sidebar-muted-color: var(--ink-muted);
+  --sidebar-active-color: var(--ink-strong);
+  --sidebar-hover-bg: transparent;
+  --sidebar-btn-bg: transparent;
+  --sidebar-btn-color: var(--ink-muted);
+  --avatar-border-color: var(--line-strong);
+  --topbar-bg: var(--head-bg);
+  --topbar-text-color: var(--ink-strong);
+  --search-border-color: var(--line-strong);
+  --search-icon-color: var(--ink-faint);
+  --input-focus-border-color: var(--ink-muted);
+  --post-list-text-color: var(--ink);
+  --btn-patinator-text-color: var(--ink-muted);
+  --btn-paginator-hover-color: var(--surface-2);
+  --toc-highlight: var(--ink-strong);
+  --toc-popup-border-color: var(--line-strong);
+  --tag-hover: var(--surface-2);
+  --tb-odd-bg: rgba(24, 23, 27, 0.03);
+  --tb-even-bg: transparent;
+  --tb-border-color: var(--line);
+  --footnote-target-bg: var(--blood-wash);
+  --btn-share-color: var(--ink-muted);
+  --btn-share-hover-color: var(--ink-strong);
+  --kbd-wrap-color: var(--line-strong);
+  --kbd-text-color: var(--ink-strong);
+  --kbd-bg-color: var(--surface);
+  --prompt-text-color: var(--ink);
+  --prompt-tip-bg: rgba(84, 112, 70, 0.08);
+  --prompt-tip-icon-color: #4c6640;
+  --prompt-info-bg: rgba(75, 79, 85, 0.07);
+  --prompt-info-icon-color: #4b4f55;
+  --prompt-warning-bg: rgba(150, 115, 45, 0.09);
+  --prompt-warning-icon-color: #7a5d22;
+  --prompt-danger-bg: rgba(154, 28, 34, 0.07);
+  --prompt-danger-icon-color: #b8101c;
+  --tag-border: var(--line-strong);
+  --tag-shadow: transparent;
+  --dash-color: var(--line-strong);
+  --search-tag-bg: var(--surface);
+  --categories-border: var(--line);
+  --categories-hover-bg: var(--surface-2);
+  --categories-icon-hover-color: var(--ink-strong);
+  --timeline-node-bg: var(--ink-faint);
+  --timeline-color: var(--line-strong);
+  --timeline-year-dot-color: var(--rubric);
+  --language-border-color: var(--line);
+  --highlight-bg-color: var(--code-bg);
+  --highlighter-rouge-color: var(--ink-strong);
+  --highlight-lineno-color: #9c988f;
+  --code-color: var(--code-ink);
+  --code-header-text-color: var(--ink-muted);
+  --code-header-muted-color: var(--line-strong);
+  --code-header-icon-color: var(--ink-muted);
+  --clipboard-checked-color: #4c6640;
+  --filepath-text-color: var(--ink);
+  --checkbox-color: var(--ink-faint);
+  --checkbox-checked-color: var(--ink-strong);
+}
+
+html[data-mode='dark'] {
+  @include abyss;
+}
+
+html[data-mode='light'] {
+  @include vellum;
+}
+
+/* Whoami is always dark: the terminal and the film behind it are made
+   for it, so the light theme does not reach that page. */
+html[data-mode]:has(.whoami-page),
+html:not([data-mode]):has(.whoami-page) {
+  @include abyss;
+  color-scheme: dark;
+}
+
+/* ...except its header: the theme switch still turns the header light,
+   so the switch visibly does something, while the page stays dark. */
+html[data-mode='light']:has(.whoami-page) #topbar-wrapper,
+html[data-mode='light']:has(.whoami-page) #sidebar {
+  @include vellum;
+  color-scheme: light;
+}
+
+/* No script: follow the operating system. */
+html:not([data-mode]) {
+  @include vellum;
+
+  @media (prefers-color-scheme: dark) {
+    @include abyss;
+  }
+}

@@ -35,7 +35,7 @@ social:
 
 # ── Avatar ────────────────────────────────────────────────────
 # Drop your animated GIF at assets/images/avatar.gif
-avatar: /assets/images/avatar.png
+avatar: /assets/images/avatar-4n7h4r4x.webp   # 336px square crop of ../source-art/pfp.jpg (avatar.png, the old one, is kept)
 
 social_preview_image: # string, local or CORS resources
 
@@ -169,6 +169,10 @@ exclude:
   - purgecss.js
   - "*.config.js"
   - "package*.json"
+  - "*-this-session-*.txt" # Claude Code conversation exports: never publish
+  - assets/img/grain-dark.png
+  - assets/img/grain-light.png
+  - assets/fonts/road-rage/road-rage.woff2   # full font; only the wordmark subset is used
 
 jekyll-archives:
   enabled: [categories, tags]

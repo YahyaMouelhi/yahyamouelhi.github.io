@@ -1,0 +1,414 @@
+/* =============================================================
+   Translation — the language picker, the status ribbon, and the
+   quieting of Google's own widget chrome.
+   ============================================================= */
+
+@use 'tokens' as *;
+
+/* ---- Picker ---------------------------------------------------- */
+
+.ym-lang {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: min(40rem, calc(100dvh - 2rem));
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--shadow-deep);
+
+  &::backdrop {
+    background: rgba(8, 8, 9, 0.5);
+  }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ym-lang-in 240ms var(--ease-out);
+    }
+  }
+}
+
+@keyframes ym-lang-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+}
+
+.ym-lang__frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+  padding: 1.25rem 1.5rem 1rem;
+}
+
+.ym-lang__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ym-lang__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 640;
+  font-stretch: 110%;
+  font-size: var(--step-2);
+  line-height: 1.1;
+  color: var(--ink-strong);
+}
+
+.ym-lang__close {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    color: var(--ink-strong);
+    background: var(--surface);
+  }
+}
+
+.ym-lang__search {
+  display: block;
+  margin: 1rem 0 0.5rem;
+
+  input {
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-strong);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+
+    &::placeholder {
+      color: var(--ink-faint);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--focus);
+      box-shadow: 0 0 0 1px var(--focus);
+    }
+  }
+}
+
+.ym-lang__note,
+.ym-lang__foot {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.ym-lang__note {
+  margin-bottom: 0.6rem;
+}
+
+.ym-lang__foot {
+  /* Chirpy styles every <footer>; this one is only a note. */
+  height: auto;
+  padding: 0.75rem 0 0;
+  background: none;
+  border-top: 1px solid var(--line);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.ym-lang__list {
+  flex: 1;
+  min-height: 8rem;
+  margin: 0 -0.5rem 0.5rem;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+
+  li[hidden] {
+    display: none;
+  }
+}
+
+.ym-lang__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.75rem 0.45rem 1.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  position: relative;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--surface);
+    color: var(--ink-strong);
+    outline-offset: -2px;
+  }
+
+  &[aria-current='true'] {
+    color: var(--ink-strong);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0.6rem;
+      top: 50%;
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 50%;
+      background: var(--rubric-mark);
+      transform: translateY(-50%);
+    }
+
+    .ym-lang__native {
+      font-weight: 600;
+    }
+  }
+}
+
+.ym-lang__native {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+
+.ym-lang__english {
+  flex-shrink: 0;
+  font-size: 0.84rem;
+  color: var(--ink-faint);
+}
+
+/* ---- Ribbon ---------------------------------------------------- */
+
+.ym-ribbon {
+  position: fixed;
+  z-index: 1100;
+  left: 50%;
+  bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem 0.85rem 0.75rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  box-shadow: var(--shadow-deep);
+  transform: translateX(-50%);
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ym-ribbon-in 260ms var(--ease-out);
+  }
+
+  &--error,
+  &--unsupported {
+    border-color: var(--rubric);
+  }
+
+  &--loading .ym-ribbon__text::before {
+    content: '';
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.55rem;
+    border: 1.5px solid var(--line-strong);
+    border-top-color: var(--ink-strong);
+    border-radius: 50%;
+    vertical-align: -0.08em;
+    animation: ym-spin 900ms linear infinite;
+  }
+
+  /* Folded: only a small pill remains in the corner. */
+  &.is-compact {
+    left: auto;
+    right: 1rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+
+    > .ym-ribbon__text,
+    > .ym-ribbon__actions {
+      display: none;
+    }
+  }
+
+  &:not(.is-compact) > .ym-ribbon__pill {
+    display: none;
+  }
+}
+
+.ym-ribbon--loading.is-compact > .ym-ribbon__text {
+  display: block;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--page);
+  font-size: 0.86rem;
+}
+
+@keyframes ym-ribbon-in {
+  from { opacity: 0; translate: 0 8px; }
+}
+
+@keyframes ym-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ym-ribbon__text {
+  margin: 0;
+  max-width: 46ch;
+  line-height: 1.4;
+}
+
+.ym-ribbon__lang {
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+.ym-ribbon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ym-ribbon__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-strong);
+  font: 500 0.875rem var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--ink-muted);
+    color: var(--ink-strong);
+    text-decoration: none;
+  }
+
+  &.is-primary {
+    border-color: var(--ink-strong);
+    background: var(--ink-strong);
+    color: var(--page);
+
+    &:hover {
+      opacity: 0.88;
+      color: var(--page);
+    }
+  }
+}
+
+.ym-ribbon__fold {
+  width: 2.25rem;
+  padding: 0;
+  justify-content: center;
+
+  &::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg) translate(-2px, -2px);
+  }
+}
+
+.ym-ribbon__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  box-shadow: var(--shadow-deep);
+  cursor: pointer;
+}
+
+.ym-ribbon__dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--rubric-mark);
+}
+
+/* ---- Google's element, kept out of sight ---------------------- */
+
+#ym-gt,
+.skiptranslate > iframe,
+iframe.goog-te-banner-frame,
+.goog-te-banner-frame,
+.goog-te-balloon-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-yAWNEb-L7lbkb {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+/* The element highlights text under the pointer; it should not. */
+.goog-text-highlight,
+font[style*='background-color'] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html.translated-ltr,
+html.translated-rtl {
+  margin-top: 0 !important;
+}

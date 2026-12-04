@@ -1,0 +1,126 @@
+/* =============================================================
+   Sigils — one celestial body in three states of omen.
+     easy    waxing moon   bone light on steel
+     medium  blood moon    crimson
+     hard    total eclipse black disc, gilt corona
+   ============================================================= */
+
+.sigil {
+  --sg-ring: var(--line-strong);
+  --sg-ascend: transparent;
+
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: visible;
+  vertical-align: middle;
+
+  .sg-ring {
+    stroke: var(--sg-ring);
+    stroke-width: 1.2;
+  }
+
+  .sg-ring--in {
+    stroke-width: 0.6;
+    opacity: 0.7;
+  }
+
+  .sg-ticks {
+    stroke: var(--sg-ring);
+    stroke-width: 1.4;
+    stroke-linecap: square;
+  }
+
+  .sg-ascend {
+    stroke: var(--sg-ascend);
+    stroke-width: 1.2;
+    stroke-dasharray: 2.2 3.2;
+  }
+}
+
+/* easy — waxing moon */
+.sigil--easy {
+  --sg-ring: var(--steel-ink);
+  --sg-ascend: var(--rubric);
+
+  .sg-moon-dark {
+    fill: var(--steel);
+    fill-opacity: 0.35;
+    stroke: var(--steel-ink);
+    stroke-width: 0.8;
+  }
+
+  .sg-hatch {
+    stroke: var(--steel-ink);
+    stroke-width: 0.7;
+    opacity: 0.7;
+  }
+
+  .sg-moon-lit {
+    fill: var(--bone);
+    stroke: var(--steel-ink);
+    stroke-width: 0.6;
+  }
+}
+
+html[data-mode='light'] .sigil--easy .sg-moon-lit {
+  fill: #fbf8f1;
+  stroke: var(--ink-muted);
+}
+
+/* medium — blood moon */
+.sigil--medium {
+  --sg-ring: var(--rubric);
+  --sg-ascend: var(--gilt);
+
+  .sg-blood {
+    fill: var(--crimson);
+    stroke: var(--rubric);
+    stroke-width: 0.8;
+  }
+
+  .sg-blood-shade {
+    fill: #000;
+    fill-opacity: 0.38;
+  }
+
+  .sg-crater {
+    fill: #000;
+    fill-opacity: 0.3;
+  }
+}
+
+/* hard — total eclipse */
+.sigil--hard {
+  --sg-ring: var(--gilt);
+
+  .sg-rays {
+    stroke: var(--gilt);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+  }
+
+  .sg-corona {
+    fill: none;
+    stroke: var(--gilt);
+    stroke-width: 1.6;
+    opacity: 0.85;
+  }
+
+  .sg-umbra {
+    fill: #050506;
+    stroke: var(--rubric-mark);
+    stroke-width: 1;
+  }
+
+  .sg-bead {
+    fill: #f3e6c4;
+  }
+}
+
+html[data-mode='light'] .sigil--hard .sg-umbra {
+  fill: #1d1a16;
+}
+
+.sigil--none .sg-ring {
+  stroke-dasharray: 1.5 3;
+}

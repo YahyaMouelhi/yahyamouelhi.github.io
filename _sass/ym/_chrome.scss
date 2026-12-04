@@ -1,0 +1,729 @@
+/* =============================================================
+   Chrome: the page shell around every page, the home page included.
+
+   Chirpy's default layout is kept as it is (its scripts depend on its
+   ids and on #main-wrapper > .container > .row); this file only changes
+   how it is laid out:
+
+     header   one line: wordmark, the five sections, search, language,
+              theme. Sticky, opaque, a hairline appears once scrolled.
+     drawer   Chirpy's #sidebar, now the phone menu only.
+     content  one centred column; a writeup's contents sit in a rail on
+              its right on wide screens.
+     footer   one quiet line.
+   ============================================================= */
+
+@use 'tokens' as *;
+
+/* ---- Shell ----------------------------------------------------- */
+
+#main-wrapper {
+  margin-left: 0 !important;
+  padding: 0 !important;
+}
+
+#main-wrapper > .container {
+  max-width: none !important;
+  width: 100%;
+  min-width: 0; /* a flex item: without this, wide code widens the page */
+  padding: 0 !important;
+}
+
+#main-wrapper > .container > .row {
+  --bs-gutter-x: 0;
+
+  display: block;
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+#main-wrapper main,
+#tail-wrapper {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  padding: 0 !important;
+}
+
+#main-wrapper main {
+  padding-top: clamp(2.5rem, 7vh, 4.5rem) !important;
+  padding-bottom: clamp(3rem, 8vh, 6rem) !important;
+}
+
+/* The right-hand panel only ever holds a writeup's contents now. */
+#panel-wrapper {
+  display: none;
+
+  .access {
+    display: none;
+  }
+}
+
+@media (min-width: $bp-xl) {
+  #main-wrapper > .container > .row:has(#toc-wrapper) {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) 14rem;
+    justify-content: center;
+    column-gap: clamp(3rem, 5vw, 6rem);
+  }
+
+  .row:has(#toc-wrapper) #panel-wrapper {
+    display: block;
+    width: auto;
+    max-width: none;
+    padding: 0 !important;
+  }
+
+  /* related writeups and the previous/next links line up with the text */
+  #main-wrapper > .container:has(#toc-wrapper) #tail-wrapper > :not(.ym-footer) {
+    max-width: calc(46rem + 14rem + clamp(3rem, 5vw, 6rem));
+    margin-inline: auto;
+    padding-right: calc(14rem + clamp(3rem, 5vw, 6rem));
+  }
+}
+
+#toc-wrapper {
+  top: 6rem;
+  margin-top: 0.5rem;
+  padding: 0 0 2rem !important;
+  border: 0;
+
+  .panel-heading {
+    padding: 0 0 0.75rem !important;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  #toc {
+    border-left: 1px solid var(--line);
+  }
+
+  .toc-link {
+    color: var(--ink-faint);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ink-strong);
+    }
+  }
+
+  .is-active-link {
+    color: var(--ink-strong) !important;
+    font-weight: 500;
+  }
+}
+
+.toc-border-cover {
+  display: none;
+}
+
+/* ---- Header ---------------------------------------------------- */
+
+/* Also read by the writeup's sticky contents bar, which sits under it. */
+:root {
+  --masthead-h: 4.25rem;
+
+  @media (max-width: #{$bp-lg - 1}) {
+    --masthead-h: 3.75rem;
+  }
+}
+
+#topbar-wrapper.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: auto;
+  padding: 0;
+  background: var(--page);
+  border-bottom: 1px solid transparent;
+  view-transition-name: masthead;
+}
+
+/* The hairline under the header appears once the page has moved. */
+@supports (animation-timeline: scroll()) {
+  #topbar-wrapper.masthead {
+    animation: masthead-rule linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  #topbar-wrapper.masthead {
+    border-bottom-color: var(--line);
+  }
+}
+
+@keyframes masthead-rule {
+  to { border-bottom-color: var(--line); }
+}
+
+#topbar.masthead__bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: var(--wrap);
+  height: var(--masthead-h);
+  margin: 0 auto;
+  padding: 0 var(--gutter) !important;
+  border: 0;
+}
+
+.masthead__mark {
+  flex: none;
+  margin-right: auto;
+  font-size: 1.5rem;
+  transform: translateY(1px);
+
+  &:hover {
+    color: var(--ink-strong);
+  }
+}
+
+.masthead__nav {
+  ul {
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    position: relative;
+    display: block;
+    padding: 0.4rem 0;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    font-weight: 450;
+    text-decoration: none;
+    transition: color var(--t-quick) ease;
+
+    /* the current section: a short rule under its name */
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.1rem;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--t-hover) var(--ease-out);
+    }
+
+    &:hover {
+      color: var(--ink-strong);
+    }
+
+    &:hover::after {
+      transform: scaleX(1);
+    }
+
+    &[aria-current='page'],
+    &.is-parent {
+      color: var(--ink-strong);
+    }
+
+    &[aria-current='page']::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+.masthead__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: -0.5rem;
+}
+
+.masthead__btn,
+.ym-ctl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: 500 0.8125rem/1 var(--font-sans);
+  transition: color var(--t-quick) ease, background-color var(--t-quick) ease;
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    color: var(--ink-strong);
+    background: var(--surface);
+  }
+}
+
+.ym-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ym-ctl {
+  &[hidden] {
+    display: none;
+  }
+
+  &__code {
+    letter-spacing: 0.02em;
+  }
+
+  &--lang.is-translated {
+    color: var(--ink-strong);
+  }
+}
+
+/* Theme: the icon shows what the button switches to. */
+.ym-ctl--theme .ym-ctl__sun {
+  display: none;
+}
+
+html[data-mode='dark'] .ym-ctl--theme {
+  .ym-ctl__moon { display: none; }
+  .ym-ctl__sun { display: block; }
+}
+
+/* Search lives behind its button on every screen: opening it gives the
+   field the whole header (Chirpy's own open/close script). */
+#topbar #search {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+
+  svg {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: none;
+    stroke: var(--ink-faint);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  input {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-strong);
+    font: 400 1rem var(--font-sans);
+    box-shadow: none;
+
+    &::placeholder {
+      color: var(--ink-faint);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &.input-focus {
+    border-bottom-color: var(--ink-strong);
+  }
+}
+
+#topbar #search-trigger {
+  display: inline-flex;
+}
+
+#topbar .masthead__cancel {
+  display: none;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 500 0.875rem var(--font-sans);
+
+  &:hover {
+    color: var(--ink-strong);
+  }
+}
+
+#topbar:has(#search.d-flex) {
+  .masthead__nav,
+  .masthead__mark,
+  .ym-controls {
+    display: none;
+  }
+
+  .masthead__tools {
+    flex: 1;
+    margin-right: 0;
+  }
+}
+
+#topbar #sidebar-trigger {
+  display: none;
+}
+
+@media (max-width: #{$bp-lg - 1}) {
+  .masthead__nav {
+    display: none;
+  }
+
+  #topbar #sidebar-trigger {
+    display: inline-flex;
+  }
+
+  #topbar.masthead__bar {
+    gap: 0.75rem;
+  }
+
+  .masthead__mark {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .ym-ctl__code {
+    display: none;
+  }
+}
+
+/* ---- Search results -------------------------------------------- */
+
+#search-result-wrapper {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem var(--gutter) 5rem;
+
+  > .content {
+    width: 100%;
+    max-width: none;
+    flex: none;
+  }
+
+  #search-hints {
+    h2,
+    .panel-heading {
+      margin-bottom: 1rem;
+      font-family: var(--font-sans);
+      font-size: var(--step--1);
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+  }
+
+  #search-results {
+    display: block !important;
+
+    article {
+      width: 100%;
+      margin: 0 !important;
+      padding: 1.25rem 0 !important;
+      border-bottom: 1px solid var(--line);
+
+      h2 {
+        margin: 0 0 0.35rem;
+        font-size: var(--step-1);
+        font-weight: 400;
+      }
+
+      .post-meta i {
+        margin-right: 0.3rem;
+        color: var(--ink-faint);
+      }
+
+      a {
+        text-decoration: none;
+
+        &:hover {
+          color: var(--rubric);
+        }
+      }
+
+      .post-meta {
+        gap: 1rem;
+        font-size: var(--step--1);
+        color: var(--ink-faint);
+      }
+
+      p {
+        margin: 0.5rem 0 0;
+        font-size: 0.9375rem;
+        color: var(--ink-muted);
+      }
+    }
+  }
+
+  #search-results:empty::before {
+    content: none;
+  }
+}
+
+/* ---- Phone menu (Chirpy's #sidebar) ---------------------------- */
+
+#sidebar.drawer {
+  display: none;
+}
+
+@media (max-width: #{$bp-lg - 1}) {
+  #sidebar.drawer {
+    z-index: 80 !important; /* over the header; Chirpy toggles .z-2 */
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    width: min(20rem, 84vw);
+    padding: 1.4rem 1.75rem 2rem;
+    background: var(--page);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+
+  /* Closed: wholly off screen and out of the tab order (Chirpy only
+     slides it by its own, narrower, width). Open: slides in; the page
+     stays where it is. */
+  body:not([sidebar-display]) #sidebar.drawer {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 280ms var(--ease-out), visibility 0s linear 280ms;
+  }
+
+  body[sidebar-display] #sidebar.drawer {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--shadow-deep);
+    transition: transform 280ms var(--ease-out);
+  }
+
+  body[sidebar-display] #main-wrapper {
+    transform: none !important;
+  }
+}
+
+.drawer__mark {
+  font-size: 1.5rem;
+}
+
+.drawer__nav ul,
+.drawer__elsewhere {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawer__nav a {
+  display: block;
+  padding: 0.55rem 0;
+  color: var(--ink-muted);
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 640;
+  font-stretch: 110%;
+  line-height: 1.2;
+  text-decoration: none;
+
+  &:hover,
+  &.is-parent {
+    color: var(--ink-strong);
+  }
+
+  &[aria-current='page'] {
+    color: var(--ink-strong);
+
+    &::after {
+      content: '';
+      display: inline-block;
+      width: 0.4rem;
+      height: 0.4rem;
+      margin-left: 0.6rem;
+      border-radius: 50%;
+      background: var(--rubric-mark);
+      vertical-align: middle;
+    }
+  }
+}
+
+/* Chirpy's other pages (categories, tags): smaller, after a rule. */
+.drawer__nav a.drawer__minor {
+  padding: 0.4rem 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+
+.drawer__break {
+  height: 1px;
+  margin: 0.75rem 0;
+  background: var(--line);
+}
+
+.drawer__elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: auto;
+  font-size: var(--step--1);
+
+  a {
+    color: var(--ink-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ink-strong);
+    }
+  }
+}
+
+#mask {
+  z-index: 70 !important;
+  background: var(--mask-bg);
+  opacity: 0.5;
+}
+
+/* ---- Footer ---------------------------------------------------- */
+
+footer.ym-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 2.25rem 0 2.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--ink-muted);
+    font-weight: 400;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ink-strong);
+    }
+  }
+}
+
+.ym-footer__id {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.ym-footer__mark {
+  font-size: 1.2rem;
+  color: var(--ink-strong) !important;
+}
+
+.footer-prompt {
+  margin-right: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--ink-faint);
+}
+
+.ym-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ym-footer__built {
+  color: var(--ink-faint);
+}
+
+#tail-wrapper {
+  margin-top: 0 !important;
+}
+
+/* ---- Back to top ----------------------------------------------- */
+
+#back-to-top {
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink-muted);
+  box-shadow: none;
+
+  &:hover {
+    color: var(--ink-strong);
+  }
+}
+
+/* ---- Chirpy's update notice (service worker) ------------------- */
+
+/* Chirpy centres it at the foot of the screen; it stays there, clear of
+   the back-to-top button, but solid rather than frosted. */
+#notification.toast.show {
+  bottom: 1.25rem;
+  max-width: 22rem;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--shadow-deep);
+
+  .toast-header {
+    border: 0;
+    background: transparent;
+  }
+
+  .toast-body {
+    font-size: var(--step--1);
+  }
+
+  .btn-primary {
+    padding: 0.35rem 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink-strong);
+    color: var(--page);
+    font: 500 0.8125rem var(--font-sans);
+  }
+}
+
+html[data-mode='dark'] #notification .btn-close {
+  filter: invert(1);
+}

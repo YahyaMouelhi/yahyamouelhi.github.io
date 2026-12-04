@@ -1,0 +1,11 @@
+# Written by tools/art/atelier.py: the size of each composition, for the
+# caption under the painting. Do not edit by hand.
+description: "An ASCII painting: two hands come out of the dark. One holds a long brush and finishes an eclipse pierced by a greatsword on a framed panel; the other steadies the panel. The panel is signed 4n7h4r4x."
+wide:
+  cols: 220
+  rows: 86
+  glyphs: 6305
+tall:
+  cols: 120
+  rows: 100
+  glyphs: 3908

@@ -1,0 +1,71 @@
+---
+layout: default
+---
+
+{%- comment -%}
+  Resources — rendered from _data/resources.yml. For every entry the page
+  finds the writeups that cite it (case-insensitive match of `match`
+  against each writeup's HTML), so citations stay true as posts change.
+{%- endcomment -%}
+
+{%- assign _groups = site.data.resources | default: empty -%}
+{%- assign _visible = site.posts | where_exp: 'p', 'p.hidden != true' -%}
+{%- assign _lc = '' | split: '' -%}
+{%- for p in _visible -%}
+  {%- assign _x = p.content | downcase -%}
+  {%- assign _lc = _lc | push: _x -%}
+{%- endfor -%}
+
+<article class="section section--resources">
+  {% include ym/section-head.html plate='resources' title=page.title lede='The references, videos and tools these writeups lean on, gathered by topic. Each entry lists the writeups that cite it.' %}
+
+  {%- if _groups.size == 0 -%}
+    <p class="section-empty">No resources are listed yet. Add them to <code>_data/resources.yml</code>.</p>
+  {%- else -%}
+
+  <nav class="chapters" aria-label="Topics">
+    <ol class="chapters__list">
+      {%- for g in _groups -%}
+      <li><a href="#{{ g.id }}"><span class="chapters__name">{{ g.title }}</span> <span class="chapters__count">{{ g.entries.size }}</span></a></li>
+      {%- endfor -%}
+    </ol>
+  </nav>
+
+  {%- for g in _groups -%}
+  <section class="tome" id="{{ g.id }}" aria-labelledby="{{ g.id }}-title">
+    <header class="tome__head">
+      <h2 class="tome__title" id="{{ g.id }}-title">{{ g.title }}</h2>
+      {%- if g.about -%}<p class="tome__about">{{ g.about }}</p>{%- endif -%}
+    </header>
+    <ul class="tome__list">
+      {%- for e in g.entries -%}
+        {%- assign _m = e.match | default: '' | downcase -%}
+        {%- assign _cites = '' | split: '' -%}
+        {%- if _m != '' -%}
+          {%- for p in _visible -%}
+            {%- assign _x = _lc[forloop.index0] -%}
+            {%- if _x contains _m -%}{%- assign _cites = _cites | push: p -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      <li class="leaf leaf--{{ e.kind | default: 'reference' }}">
+        <p class="leaf__kind ym-caps">{{ e.kind | default: 'reference' }}</p>
+        <h3 class="leaf__name"><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.name }}</a></h3>
+        {%- if e.about -%}<p class="leaf__about">{{ e.about }}</p>{%- endif -%}
+        {%- if _cites.size > 0 -%}
+        <details class="leaf__cites">
+          <summary>Cited in {{ _cites.size }} {% if _cites.size == 1 %}writeup{% else %}writeups{% endif %}</summary>
+          <ul>
+            {%- for c in _cites -%}
+            <li><a href="{{ c.url | relative_url }}">{{ c.title | strip }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </details>
+        {%- endif -%}
+      </li>
+      {%- endfor -%}
+    </ul>
+  </section>
+  {%- endfor -%}
+
+  {%- endif -%}
+</article>

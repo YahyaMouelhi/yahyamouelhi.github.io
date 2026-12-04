@@ -1,0 +1,49 @@
+{%- comment -%}
+  The difficulty sigil: one celestial body in three states.
+
+    easy   → waxing moon    (The Path of the Struggler)
+    medium → blood moon     (The Crimson Omen)
+    hard   → total eclipse  (The Eclipse)
+
+  Parameters
+    tier       easy | medium | hard (anything else draws an empty seal)
+    ascending  true to add a dashed ring in the next tier's colour
+    size       rendered size in px (default 40)
+    label      accessible name; omit for a decorative sigil
+    class      extra classes
+
+  Drawn without ids, so any number can share a page.
+{%- endcomment -%}
+{%- assign _sg_size = include.size | default: 40 -%}
+<svg class="sigil sigil--{{ include.tier | default: 'none' }}{% if include.ascending %} sigil--ascending{% endif %}{% if include.class %} {{ include.class }}{% endif %}" viewBox="0 0 64 64" width="{{ _sg_size }}" height="{{ _sg_size }}" {% if include.label %}role="img" aria-label="{{ include.label | escape }}"{% else %}aria-hidden="true"{% endif %} focusable="false">
+  <g class="sg-seal" fill="none">
+    <circle class="sg-ring" cx="32" cy="32" r="27"/>
+    <circle class="sg-ring sg-ring--in" cx="32" cy="32" r="23.5"/>
+    <path class="sg-ticks" d="M32 5L32 1.5M51.09 12.91L52.65 11.35M59 32L62.5 32M51.09 51.09L52.65 52.65M32 59L32 62.5M12.91 51.09L11.35 52.65M5 32L1.5 32M12.91 12.91L11.35 11.35"/>
+    {%- if include.ascending -%}
+    <circle class="sg-ascend" cx="32" cy="32" r="30.6"/>
+    {%- endif -%}
+  </g>
+  {%- case include.tier -%}
+    {%- when 'easy' -%}
+  <g class="sg-body">
+    <circle class="sg-moon-dark" cx="32" cy="32" r="14"/>
+    <path class="sg-hatch" d="M21.5 27.5L26 23M19.5 33.5L27.5 25.5M20.5 38.5L28.5 30.5M23.5 41.5L29.5 35.5"/>
+    <path class="sg-moon-lit" d="M32 18A14 14 0 0 1 32 46A7 14 0 0 0 32 18Z"/>
+  </g>
+    {%- when 'medium' -%}
+  <g class="sg-body">
+    <circle class="sg-blood" cx="32" cy="32" r="14"/>
+    <path class="sg-blood-shade" d="M32 18A14 14 0 0 0 32 46A9 14 0 0 1 32 18Z"/>
+    <circle class="sg-crater" cx="37" cy="27" r="1.8"/>
+    <circle class="sg-crater" cx="35" cy="37.5" r="1.2"/>
+  </g>
+    {%- when 'hard' -%}
+  <g class="sg-body">
+    <path class="sg-rays" d="M35.24 15.72L36.1 11.4M41.22 18.2L42.56 16.2M45.8 22.78L49.46 20.33M48.28 28.76L50.63 28.29M48.28 35.24L52.6 36.1M45.8 41.22L47.8 42.56M41.22 45.8L43.67 49.46M35.24 48.28L35.71 50.63M28.76 48.28L27.9 52.6M22.78 45.8L21.44 47.8M18.2 41.22L14.54 43.67M15.72 35.24L13.37 35.71M15.72 28.76L11.4 27.9M18.2 22.78L16.2 21.44M22.78 18.2L20.33 14.54M28.76 15.72L28.29 13.37"/>
+    <circle class="sg-corona" cx="32" cy="32" r="16"/>
+    <circle class="sg-umbra" cx="32" cy="32" r="14"/>
+    <circle class="sg-bead" cx="42.72" cy="23" r="1.7"/>
+  </g>
+  {%- endcase -%}
+</svg>

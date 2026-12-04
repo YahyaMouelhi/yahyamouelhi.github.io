@@ -1,0 +1,1205 @@
+/* =============================================================
+   Home — the eclipse hero,
+   then the real content: latest writeups, a horizontal run of
+   projects, the reading list and who keeps the archive.
+
+   Every part is a finished, static page on its own. The motion layer
+   (assets/js/ym/power.js) only adds to it, and only when
+   <html class="ym-motion"> says motion is allowed (boot.html).
+   ============================================================= */
+
+@use 'tokens' as *;
+
+.front {
+  position: relative;
+}
+
+/* Full-bleed: out of the centred column to the window's edges. */
+%bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+/* ---- Loader (first visit of a session only) -------------------- */
+
+.loader {
+  display: none;
+}
+
+.ym-gate-intro .loader {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  /* if the script never takes over, it leaves by itself */
+  animation: loader-failsafe 500ms var(--ease-out) 3.4s forwards;
+}
+
+.ym-motion-ready .loader {
+  animation: none;
+}
+
+.loader.is-gone {
+  display: none !important;
+}
+
+.loader__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--page-deep);
+}
+
+.loader__panel--top { top: 0; }
+.loader__panel--bottom { bottom: 0; }
+
+.loader__inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+}
+
+.loader__mark {
+  font-size: clamp(2.6rem, 8vw, 6rem);
+  color: var(--ink-strong);
+}
+
+.loader__avatar {
+  position: relative;
+  width: clamp(6.5rem, 18vw, 8.5rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.4rem;
+}
+
+.loader__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+
+  circle {
+    fill: none;
+    stroke-width: 2;
+  }
+}
+
+.loader__track {
+  stroke: var(--line-strong);
+}
+
+.loader__arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+.loader__pfp {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: center / cover no-repeat;
+  box-shadow: 0 0 40px -6px var(--glow);
+}
+
+.loader__line {
+  position: relative;
+  width: min(60vw, 18rem);
+  height: 1px;
+  background: var(--line-strong);
+  overflow: hidden;
+
+  i {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
+.loader__count {
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+
+  b {
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+}
+
+@keyframes loader-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* ---- Hero ------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-rows: 1fr auto;
+  column-gap: clamp(1rem, 4vw, 4rem);
+  align-items: center;
+  min-height: calc(100svh - var(--masthead-h));
+  margin-top: calc(-1 * clamp(2.5rem, 7vh, 4.5rem));
+  padding: clamp(2rem, 6vh, 4rem) 0 clamp(1.5rem, 4vh, 2.5rem);
+  isolation: isolate;
+}
+
+.hero__gl {
+  position: absolute;
+  top: calc(-1 * var(--masthead-h));
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: calc(100% + var(--masthead-h));
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+
+  &.is-live {
+    opacity: 1;
+  }
+}
+
+/* Where the eclipse sits (eclipse.js reads this box). Painted in CSS too:
+   that version is what shows without WebGL, and under the canvas until
+   the first frame is drawn. */
+.hero__sun {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  position: relative;
+  z-index: -1;
+  width: min(100%, 34rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  transition: opacity 1s var(--ease-out);
+
+  i {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #121214 0%, #060607 55%, #030304 100%);
+    box-shadow:
+      inset 0 0 18px 2px rgba(255, 46, 62, 0.12),
+      0 0 0 1.5px rgba(255, 220, 210, 0.85),
+      0 0 22px 4px var(--glow),
+      0 0 90px 28px rgba(255, 46, 62, 0.18),
+      0 0 220px 80px rgba(255, 46, 62, 0.07);
+  }
+
+  .hero.has-gl & {
+    opacity: 0;
+  }
+}
+
+html[data-mode='light'] .hero__sun i {
+  box-shadow:
+    0 0 0 1.5px rgba(208, 16, 29, 0.9),
+    0 0 26px 6px rgba(208, 16, 29, 0.25),
+    0 0 120px 40px rgba(208, 16, 29, 0.1);
+}
+
+.hero__text {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 clamp(1.25rem, 3vh, 2rem);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hero__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--glow);
+  animation: hero-pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes hero-pulse {
+  0% { box-shadow: 0 0 0 0 var(--glow); }
+  70%, 100% { box-shadow: 0 0 0 0.6rem transparent; }
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(2.6rem, 0.4rem + 6.6vw, 8.25rem);
+  font-weight: 820;
+  font-stretch: 125%;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+  text-wrap: nowrap;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__line--hollow {
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.12vw, 2px) var(--ink-strong);
+
+  /* each letter fills crimson in turn on hover (power.js sets --ci) */
+  .char {
+    transition: color 260ms var(--ease-out) calc(var(--ci, 0) * 28ms), -webkit-text-stroke-color 260ms ease;
+  }
+
+  &:hover .char,
+  &.is-filled .char {
+    color: var(--accent);
+    -webkit-text-stroke-color: var(--accent);
+  }
+}
+
+.hero__line--small {
+  margin-top: 0.5em;
+  font-size: var(--step-3);
+  font-weight: 480;
+  font-stretch: 100%;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-transform: none;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.hero__caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.12em;
+  margin-left: 0.15em;
+  vertical-align: baseline;
+  background: var(--accent);
+  animation: hero-blink 1.05s steps(1) infinite;
+}
+
+@keyframes hero-blink {
+  50% { opacity: 0; }
+}
+
+.hero__lede {
+  max-width: 34rem;
+  margin: clamp(1.25rem, 3vh, 2rem) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  line-height: 1.55;
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.hero__stats {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: clamp(2rem, 5vh, 3.5rem) 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.2rem;
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 760;
+    font-stretch: 125%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+html:not(.ym-js) .hero__clock {
+  display: none;
+}
+
+.hero__clock {
+  position: absolute;
+  right: 0;
+  top: clamp(1rem, 3vh, 2rem);
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+
+  span {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.hero__scroll {
+  position: absolute;
+  right: 0;
+  bottom: clamp(1.5rem, 4vh, 2.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  writing-mode: vertical-rl;
+
+  i {
+    position: relative;
+    width: 1px;
+    height: 3.5rem;
+    overflow: hidden;
+    background: var(--line);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      animation: hero-scroll 2s var(--ease-power) infinite;
+    }
+  }
+}
+
+@keyframes hero-scroll {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(100%); }
+}
+
+/* Before the motion layer is ready, the hero's words wait out of sight;
+   if it never comes they appear anyway. */
+.ym-motion:not(.ym-motion-ready) {
+  .hero__kicker,
+  .hero__title,
+  [data-rise] {
+    opacity: 0;
+    animation: front-failsafe 0s linear 2.6s forwards;
+  }
+}
+
+@keyframes front-failsafe {
+  to { opacity: 1; }
+}
+
+/* ---- Buttons ----------------------------------------------------- */
+
+.pbtn {
+  --pb-fg: var(--ink-strong);
+  --pb-bg: transparent;
+  --pb-fill: var(--accent);
+  --pb-fill-fg: var(--accent-ink);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.6rem;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--pb-bg);
+  color: var(--pb-fg);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  isolation: isolate;
+  transition: color 380ms var(--ease-out), border-color 380ms var(--ease-out);
+
+  /* the fill rises from below the pointer's side */
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    z-index: -1;
+    width: 160%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--pb-fill);
+    transform: translate(-50%, 0) scale(0.2);
+    transition: transform 560ms var(--ease-power);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--pb-fill-fg);
+    border-color: var(--pb-fill);
+    text-decoration: none;
+
+    &::before {
+      transform: translate(-50%, -55%) scale(1);
+    }
+  }
+}
+
+.pbtn--solid {
+  --pb-fg: var(--page);
+  --pb-bg: var(--ink-strong);
+
+  border-color: var(--ink-strong);
+}
+
+.pbtn__label {
+  position: relative;
+}
+
+.pbtn__arrow {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: transform 380ms var(--ease-out);
+}
+
+.pbtn:hover .pbtn__arrow {
+  transform: translateX(4px);
+}
+
+/* ---- Parts below the hero -------------------------------------- */
+
+.front-part {
+  margin-top: clamp(5rem, 14vh, 9rem);
+}
+
+.front-part__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.front-part__num {
+  align-self: start;
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.front-part__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(2.1rem, 0.9rem + 4.6vw, 4.6rem);
+  font-weight: 820;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+
+.front-part__more {
+  margin: 0;
+  padding-bottom: 0.35rem;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  text-decoration: none;
+
+  &[href] {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 420ms var(--ease-power), color 200ms ease;
+
+    &:hover {
+      color: var(--ink-strong);
+      background-size: 100% 1px;
+    }
+  }
+}
+
+/* ---- The plate ------------------------------------------------- */
+
+.front-plate {
+  margin: 0;
+}
+
+/* A dark print in both themes: the painting is light ink on black. */
+.front-plate__frame {
+  position: relative;
+  padding: clamp(0.6rem, 1.6vw, 1.25rem);
+  border-radius: 10px;
+  background: #0e0e10;
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-deep);
+}
+
+html[data-mode='dark'] .front-plate__frame {
+  background: #09090a;
+}
+
+.front-plate__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin-top: 0.9rem;
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+  line-height: 1.45;
+
+  span:first-child {
+    color: var(--ink-strong);
+    font-weight: 500;
+  }
+}
+
+/* The Atelier itself: plain text on a character grid. */
+.atelier__art {
+  position: relative;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.atelier__plate {
+  --atl-bone: #e8e4d9;
+  --atl-steel: #8d9196;
+  --atl-ash: #57534d;
+  --atl-gilt: #8f877a;   /* the frame and signature, in warm grey */
+  --atl-crim: #b3272f;
+
+  display: none;
+  position: relative;
+  aspect-ratio: calc(var(--cols) * 0.6) / calc(var(--rows) * 1.2);
+  font-family: var(--font-mono);
+  font-size: calc(100cqi / (var(--cols) * 0.6));
+  line-height: 1.2;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+  font-kerning: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+/* The wide composition wherever it has room; the tall one on phones. */
+@media (min-width: $bp-sm) {
+  .atelier__plate--wide.atelier__plate--dark {
+    display: block;
+  }
+}
+
+@media (max-width: #{$bp-sm - 1}) {
+  .atelier__plate--tall.atelier__plate--dark {
+    display: block;
+  }
+}
+
+.atelier .atelier__layer,
+.atelier__art .atelier__layer {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  line-height: inherit;
+  white-space: pre;
+  tab-size: 1;
+}
+
+.atelier__layer--bone { color: var(--atl-bone); }
+.atelier__layer--steel { color: var(--atl-steel); }
+.atelier__layer--ash { color: var(--atl-ash); }
+.atelier__layer--gilt { color: var(--atl-gilt); }
+.atelier__layer--crim { color: var(--atl-crim); }
+
+/* The canvas that performs the painting (site.js), laid exactly over the
+   text; removed when the performance ends. */
+.atelier__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out);
+}
+
+/* Painted when it scrolls into view (site.js); until then the words wait.
+   Without the motion layer it is simply there. */
+.ym-motion .atelier__plate:not(.is-painted):not(.is-painting) .atelier__layer {
+  opacity: 0;
+  animation: atl-failsafe 0s linear 6s forwards;
+}
+
+.atelier__plate.is-painting .atelier__layer {
+  opacity: 0;
+  animation: none;
+}
+
+.atelier__plate.is-painted .atelier__layer {
+  opacity: 1;
+  transition: opacity 600ms var(--ease-out);
+}
+
+@keyframes atl-failsafe {
+  to { opacity: 1; }
+}
+
+/* ---- Projects: a horizontal run --------------------------------- */
+
+.hrun {
+  margin-top: clamp(5rem, 14vh, 9rem);
+}
+
+.hrun__track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* With room and motion, the cards run sideways as the page scrolls
+   (power.js pins the section and moves the track). */
+@media (min-width: 1000px) {
+  .ym-motion-ready .hrun.is-running {
+    .hrun__pin {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100vw;
+      min-height: 100vh;
+      margin-inline: calc(50% - 50vw);
+      padding-block: calc(var(--masthead-h) + 1rem) 2rem;
+      padding-inline: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+      overflow: hidden;
+    }
+
+    .hrun__track {
+      display: flex;
+      width: max-content;
+      gap: 1.25rem;
+      will-change: transform;
+    }
+
+    .pcard {
+      width: clamp(19rem, 28vw, 25rem);
+      min-height: min(26rem, 56vh);
+    }
+  }
+}
+
+.pcard {
+  --mx: 50%;
+  --my: 0%;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 19rem;
+  padding: 1.6rem 1.6rem 1.4rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  transition: border-color 300ms ease;
+
+  /* a crimson light under the pointer */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 18rem at var(--mx) var(--my), var(--glow), transparent 70%);
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+
+  &:hover {
+    border-color: var(--line-strong);
+
+    &::before {
+      opacity: 1;
+    }
+
+    .pcard__go {
+      color: var(--accent);
+      transform: translate(3px, -3px);
+    }
+  }
+}
+
+.pcard__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+
+  span:first-child {
+    color: var(--accent);
+  }
+}
+
+.pcard__name {
+  margin: auto 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--step-2);
+  font-weight: 760;
+  font-stretch: 115%;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+
+  a {
+    color: var(--ink-strong);
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::after {
+      outline: 2px solid var(--focus);
+      outline-offset: -4px;
+      border-radius: 18px;
+    }
+  }
+}
+
+.pcard__text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.pcard__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+}
+
+.pcard__go {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  transition: color 300ms ease, transform 400ms var(--ease-out);
+}
+
+/* ---- Resources: tiles on a hairline grid ------------------------- */
+
+.rtiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a hairline grid: each tile draws half of every line it shares */
+.rtile {
+  box-shadow: 0 0 0 0.5px var(--line-strong);
+}
+
+.rtile a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  height: 100%;
+  padding: clamp(1.4rem, 3vw, 2rem);
+  background: var(--page);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: background-color 400ms var(--ease-out);
+
+  &::after {
+    content: '\2197';
+    position: absolute;
+    top: 1.25rem;
+    right: 1.4rem;
+    font-size: 1.1rem;
+    color: var(--ink-faint);
+    transition: transform 400ms var(--ease-out), color 300ms ease;
+  }
+
+  &:hover {
+    background: var(--surface);
+    text-decoration: none;
+
+    &::after {
+      color: var(--accent);
+      transform: translate(3px, -3px);
+    }
+
+    .rtile__count {
+      color: var(--accent);
+    }
+  }
+}
+
+.rtile__count {
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-faint);
+  transition: color 300ms ease;
+}
+
+.rtile__name {
+  margin-top: auto;
+  font-size: var(--step-2);
+  font-weight: 720;
+  font-stretch: 112%;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+}
+
+.rtile__text {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* ---- About ------------------------------------------------------- */
+
+.front-about__body {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+/* A dark print, like the Atelier: the dots are a mask, painted bone.
+   On hover it splits into crimson and steel for a moment. */
+.front-about__portrait {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0b0b0d;
+  box-shadow: 0 0 0 1px var(--line);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    -webkit-mask: url('../img/portrait-dots.png') center / 100% 100% no-repeat;
+    mask: url('../img/portrait-dots.png') center / 100% 100% no-repeat;
+  }
+
+  &::before {
+    background: #ece8dd;
+    z-index: 1;
+  }
+
+  &::after {
+    background: var(--accent);
+    opacity: 0;
+    mix-blend-mode: screen;
+  }
+
+  &:hover::before {
+    animation: about-glitch 620ms steps(2) 1;
+  }
+
+  &:hover::after {
+    animation: about-split 620ms steps(2) 1;
+  }
+}
+
+@keyframes about-glitch {
+  0% { transform: translate(0); clip-path: inset(0 0 0 0); }
+  20% { transform: translate(-4px, 1px); clip-path: inset(12% 0 58% 0); }
+  40% { transform: translate(3px, -2px); clip-path: inset(48% 0 22% 0); }
+  60% { transform: translate(-2px, 0); clip-path: inset(70% 0 6% 0); }
+  80% { transform: translate(2px, 1px); clip-path: inset(4% 0 80% 0); }
+  100% { transform: none; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes about-split {
+  0%, 100% { opacity: 0; transform: none; }
+  20% { opacity: 0.9; transform: translate(6px, 0); }
+  60% { opacity: 0.7; transform: translate(-5px, 2px); }
+}
+
+.front-about__big {
+  margin: 0;
+  font-size: var(--step-2);
+  font-weight: 480;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink-strong);
+  text-wrap: pretty;
+}
+
+.front-about__facts {
+  display: grid;
+  gap: 0;
+  margin: clamp(1.75rem, 4vh, 2.5rem) 0 0;
+  border-top: 1px solid var(--line);
+
+  div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-top: 0.2rem;
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    color: var(--ink-strong);
+  }
+
+  a {
+    color: var(--ink-strong);
+    text-decoration: none;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 1px no-repeat;
+    transition: color 200ms ease;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}
+
+/* ---- Narrower screens ------------------------------------------- */
+
+/* the note under a part's title once the title needs the room */
+@media (max-width: 1199px) {
+  .front-part__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .front-part__more {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 1000px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    min-height: 0;
+  }
+
+  .hero__sun {
+    grid-column: 1;
+    grid-row: 1;
+    width: min(70vw, 22rem);
+    margin-bottom: -2rem;
+  }
+
+  .hero__text {
+    grid-row: 2;
+  }
+
+  .hero__stats {
+    grid-row: 3;
+  }
+
+  .hero__title {
+    text-wrap: wrap;
+  }
+
+  .hero__scroll {
+    display: none;
+  }
+
+}
+
+@media (max-width: #{$bp-lg - 1}) {
+  .front-about__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .front-about__portrait {
+    width: 11rem;
+  }
+}
+
+@media (max-width: #{$bp-sm - 1}) {
+  .hero__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 1.25rem;
+  }
+
+  .hero__clock {
+    display: none;
+  }
+
+  .front-part__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .front-part__more {
+    grid-column: 2;
+  }
+
+  .front-about__facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
+
+/* ---- Pictures behind the home page ----------------------------------
+   The hero's picture (home-hero.webp) fills the screen behind the
+   eclipse, fading out under the words on the left and into the page at
+   the bottom. Each section below carries its own picture
+   (home-<section>.webp), full width behind it, faded at the top and
+   bottom so the sections run into each other. All greyscale, all dim:
+   they set the mood, the text stays readable. */
+
+.hero__bg {
+  position: absolute;
+  top: calc(-1 * var(--masthead-h));
+  bottom: 0;
+  left: 50%;
+  z-index: -2;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: 70% 40% / cover no-repeat;
+  filter: grayscale(1) contrast(1.15) brightness(0.85);
+  opacity: 0.3;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(90deg, rgb(0 0 0 / 0.35) 0%, #000 55%),
+    linear-gradient(#000 65%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, rgb(0 0 0 / 0.35) 0%, #000 55%),
+    linear-gradient(#000 65%, transparent 100%);
+  mask-composite: intersect;
+}
+
+html[data-mode='light'] .hero__bg {
+  opacity: 0.3;
+  mix-blend-mode: multiply;
+}
+
+.front-part,
+.hrun__pin {
+  position: relative;
+  isolation: isolate;
+}
+
+.front-art {
+  position: absolute;
+  top: clamp(-6rem, -10vh, -3rem);
+  bottom: clamp(-6rem, -10vh, -3rem);
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: 50% 40% / cover no-repeat;
+  filter: grayscale(1) contrast(1.1);
+  opacity: 0.2;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+/* the pinned projects row is already full width */
+.hrun__pin > .front-art {
+  top: 0;
+  bottom: 0;
+}
+
+.front-art--about {
+  background-position: 50% 30%;
+}
+
+html[data-mode='light'] .front-art {
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: #{$bp-md - 1}) {
+  .hero__bg {
+    background-position: 60% 30%;
+    opacity: 0.3;
+  }
+
+  .front-art {
+    opacity: 0.14;
+  }
+}

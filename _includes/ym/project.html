@@ -1,0 +1,40 @@
+{%- comment -%}
+  One project from _data/projects.yml: its kind and year in the margin,
+  then the screenshot (if any), name, summary, stack and links.
+{%- endcomment -%}
+{%- assign pj = include.project -%}
+{%- assign _pj_posts = '' | split: '' -%}
+{%- if pj.writeups -%}{%- assign _pj_posts = site.categories[pj.writeups] | default: _pj_posts -%}{%- endif -%}
+<article class="relic{% if include.featured %} relic--featured{% endif %}">
+  <p class="relic__kind">
+    {%- if pj.kind -%}<span class="ym-caps">{{ pj.kind }}</span>{%- endif -%}
+    {%- if pj.year -%}<span class="relic__year">{{ pj.year }}</span>{%- endif -%}
+  </p>
+  <div class="relic__main">
+  {%- if pj.image -%}
+  <figure class="relic__figure">
+    <img src="{{ pj.image | relative_url }}" alt="{{ pj.image_alt | default: pj.name | escape }}" loading="lazy">
+  </figure>
+  {%- endif -%}
+  <div class="relic__body">
+    <h2 class="relic__name">{{ pj.name }}</h2>
+    <p class="relic__summary">{{ pj.summary }}</p>
+    {%- if pj.stack.size > 0 -%}
+    <ul class="relic__stack" aria-label="Built with">
+      {%- for s in pj.stack -%}<li>{{ s }}</li>{%- endfor -%}
+    </ul>
+    {%- endif -%}
+    <p class="relic__links">
+      {%- if pj.repo -%}
+      <a href="{{ pj.repo }}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a>
+      {%- endif -%}
+      {%- if pj.demo -%}
+      <a href="{{ pj.demo }}" target="_blank" rel="noopener"><i class="fas fa-up-right-from-square" aria-hidden="true"></i> Live demo</a>
+      {%- endif -%}
+      {%- if _pj_posts.size > 0 -%}
+      <a href="{{ site.baseurl }}/categories/{{ pj.writeups | slugify | url_encode }}/"><i class="far fa-file-lines" aria-hidden="true"></i> {{ _pj_posts.size }} {% if _pj_posts.size == 1 %}writeup{% else %}writeups{% endif %}</a>
+      {%- endif -%}
+    </p>
+  </div>
+  </div>
+</article>

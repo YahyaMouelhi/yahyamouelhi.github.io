@@ -1,0 +1,22 @@
+{%- comment -%}
+  Header shared by the archive's section pages.
+
+    {% include ym/section-head.html plate='projects' title='Projects' lede='…' %}
+
+  A title and one paragraph. With `plate`, one of the ink plates
+  (assets/img/plates/plate-<plate>.webp, made by
+  tools/media/process_media.py) sits behind the title on the right,
+  fading into the page; it is decoration, so it is a background (Chirpy
+  also rewrites the classes of <img> in a page).
+{%- endcomment -%}
+<header class="section-head{% if include.plate %} section-head--plate{% endif %}">
+  {%- if include.plate -%}
+  <figure class="section-plate" aria-hidden="true">
+    <div class="section-plate__img" style="background-image: url('{{ '/assets/img/plates/plate-' | append: include.plate | append: '.webp' | relative_url }}')"></div>
+  </figure>
+  {%- endif -%}
+  <h1 class="section-head__title">{{ include.title }}</h1>
+  {%- if include.lede -%}
+  <p class="section-head__lede">{{ include.lede }}</p>
+  {%- endif -%}
+</header>

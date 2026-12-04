@@ -1,0 +1,222 @@
+---
+layout: default
+---
+
+{%- comment -%}
+  Home. Uses the same shell as every other page (Chirpy's default layout,
+  with the header and phone menu from _includes/topbar.html and
+  sidebar.html), so search, the menu and the footer behave the same here.
+
+  Page one, top to bottom:
+    loader     first visit of a session only (boot.html sets .ym-gate-intro)
+    hero       the eclipse (assets/js/ym/eclipse.js, WebGL, CSS fallback),
+               the headline, two ways in, and real counts
+    latest     four writeups
+    projects   a horizontal run of the real repositories (vertical on phones)
+    resources  the reading list's topics
+    about      the dotted portrait and the facts
+  Motion lives in assets/js/ym/power.js; without it every part is a plain,
+  finished page. Later pages of Chirpy's pagination (/page2/ …) keep their
+  URLs and list writeups.
+{%- endcomment -%}
+
+{% include lang.html %}
+
+{%- assign _visible = site.posts | where_exp: 'p', 'p.hidden != true' -%}
+{%- assign _events = '' | split: '' -%}
+{%- assign _n_notes = 0 -%}
+{%- for p in _visible -%}
+  {%- assign _c = p.categories | first | default: 'uncategorised' -%}
+  {%- unless _events contains _c -%}{%- assign _events = _events | push: _c -%}{%- endunless -%}
+  {%- if p.tags contains 'pentest' or p.categories contains 'pentest' -%}{%- assign _n_notes = _n_notes | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+{%- assign _projects = site.data.projects | default: empty -%}
+{%- assign _n_resources = 0 -%}
+{%- for g in site.data.resources -%}{%- assign _n_resources = _n_resources | plus: g.entries.size -%}{%- endfor -%}
+{%- assign _first_page = false -%}
+{%- if paginator == nil or paginator.page == 1 -%}{%- assign _first_page = true -%}{%- endif -%}
+
+{%- if _first_page -%}
+
+<div class="loader" aria-hidden="true">
+  <div class="loader__panel loader__panel--top"></div>
+  <div class="loader__panel loader__panel--bottom"></div>
+  <div class="loader__inner">
+    {%- comment -%} The avatar, ringed by the progress. A background, not an <img>: Chirpy rewrites images in a page. {%- endcomment -%}
+    <div class="loader__avatar">
+      <svg class="loader__ring" viewBox="0 0 120 120" focusable="false">
+        <circle class="loader__track" cx="60" cy="60" r="57" />
+        <circle class="loader__arc" cx="60" cy="60" r="57" pathLength="100" />
+      </svg>
+      <span class="loader__pfp" style="background-image: url('{{ site.avatar | relative_url }}')"></span>
+    </div>
+    <span class="loader__count ym-mono" translate="no">0x<b>00</b></span>
+  </div>
+</div>
+
+<div class="front">
+
+  <section class="hero" aria-labelledby="front-title" data-hero>
+    <div class="hero__bg" aria-hidden="true" style="background-image: url('{{ '/assets/img/plates/home-hero.webp' | relative_url }}')"></div>
+    <canvas class="hero__gl" aria-hidden="true"></canvas>
+    <div class="hero__sun" aria-hidden="true"><i></i></div>
+
+    <div class="hero__text">
+      <p class="hero__kicker ym-mono" translate="no">
+        <span class="hero__dot" aria-hidden="true"></span><span class="hero__kicker-text">Yahya Mouelhi &mdash; pwn &amp; CTF &mdash; Tunisia</span>
+      </p>
+      <h1 class="hero__title" id="front-title" data-split>
+        <span class="hero__line">Breaking</span>
+        <span class="hero__line hero__line--hollow">binaries,</span>
+        <span class="hero__line hero__line--small">and writing down how.<span class="hero__caret" aria-hidden="true"></span></span>
+      </h1>
+      <p class="hero__lede" data-rise>
+        Writeups from capture-the-flag competitions, mostly binary exploitation,
+        written step by step so the exploit can be followed, not just copied.
+      </p>
+      <div class="hero__cta" data-rise>
+        <a class="pbtn pbtn--solid" href="{{ '/writeups/' | relative_url }}" data-magnetic data-cursor="Read">
+          <span class="pbtn__label">Read the writeups</span>
+          <svg class="pbtn__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <a class="pbtn" href="{{ '/projects/' | relative_url }}" data-magnetic data-cursor="Open">
+          <span class="pbtn__label">Projects</span>
+        </a>
+      </div>
+    </div>
+
+    <dl class="hero__stats" data-rise>
+      <div><dt>Writeups</dt><dd data-count="{{ _visible.size }}">{{ _visible.size }}</dd></div>
+      <div><dt>{% if _events.size == 1 %}Event{% else %}Events{% endif %}</dt><dd data-count="{{ _events.size }}">{{ _events.size }}</dd></div>
+      <div><dt>Projects</dt><dd data-count="{{ _projects.size }}">{{ _projects.size }}</dd></div>
+    </dl>
+
+    <p class="hero__clock ym-mono" aria-hidden="true" translate="no"><span data-clock>--:--:--</span> Tunis</p>
+  </section>
+
+  <section class="front-part" aria-labelledby="latest-title">
+    <div class="front-art front-art--writeups" aria-hidden="true" style="background-image: url('{{ '/assets/img/plates/home-writeups.webp' | relative_url }}')"></div>
+    <header class="front-part__head">
+      <p class="front-part__num ym-mono">01</p>
+      <h2 class="front-part__title" id="latest-title" data-split>Latest writeups</h2>
+      <a class="front-part__more" href="{{ '/writeups/' | relative_url }}">All {{ _visible.size }} writeups</a>
+    </header>
+    <div id="post-list" class="front-part__body ledger__list">
+      {%- for post in _visible limit: 4 -%}
+        {% include ym/entry.html post=post heading='h3' excerpt=true %}
+      {%- endfor -%}
+    </div>
+  </section>
+
+  {%- if _projects.size > 0 -%}
+  <section class="hrun" aria-labelledby="projects-title" data-hrun>
+    <div class="hrun__pin">
+      <div class="front-art front-art--projects" aria-hidden="true" style="background-image: url('{{ '/assets/img/plates/home-projects.webp' | relative_url }}')"></div>
+      <header class="front-part__head hrun__head">
+        <p class="front-part__num ym-mono">02</p>
+        <h2 class="front-part__title" id="projects-title" data-split>Projects</h2>
+        <a class="front-part__more" href="{{ '/projects/' | relative_url }}">All {{ _projects.size }} projects</a>
+      </header>
+      <ul class="hrun__track">
+        {%- for pj in _projects -%}
+        <li class="pcard" data-tilt>
+          <div class="pcard__top ym-mono">
+            <span>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+            <span>{{ pj.kind }}{% if pj.year %} &middot; {{ pj.year }}{% endif %}</span>
+          </div>
+          <h3 class="pcard__name">
+            {%- if pj.repo -%}<a href="{{ pj.repo }}" target="_blank" rel="noopener" data-cursor="GitHub">{{ pj.name }}</a>{%- else -%}{{ pj.name }}{%- endif -%}
+          </h3>
+          <p class="pcard__text">{{ pj.summary }}</p>
+          {%- if pj.stack -%}
+          <ul class="pcard__stack" aria-label="Topics">
+            {%- for s in pj.stack -%}<li>{{ s }}</li>{%- endfor -%}
+          </ul>
+          {%- endif -%}
+          {%- if pj.repo -%}<span class="pcard__go ym-mono" aria-hidden="true">repo &nearr;</span>{%- endif -%}
+        </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+  {%- endif -%}
+
+  <section class="front-part front-about" aria-labelledby="about-title">
+    <div class="front-art front-art--about" aria-hidden="true" style="background-image: url('{{ '/assets/img/plates/home-about.webp' | relative_url }}')"></div>
+    <header class="front-part__head">
+      <p class="front-part__num ym-mono">03</p>
+      <h2 class="front-part__title" id="about-title" data-split>About</h2>
+      <a class="front-part__more" href="{{ '/whoami/' | relative_url }}">Whoami</a>
+    </header>
+    <div class="front-part__body front-about__body">
+      <div class="front-about__portrait" role="img" aria-label="The site's avatar, half a cat and half a drawn face, printed as dots" data-reveal></div>
+      <div class="front-about__text">
+        <p class="front-about__big" data-split-lines>
+          I'm a cybersecurity enthusiast with a deep focus on binary exploitation and
+          low-level security research. I spend my time breaking binaries, solving CTF
+          challenges, and documenting everything I learn.
+        </p>
+        <dl class="front-about__facts" data-reveal>
+          <div><dt>Focus</dt><dd>Binary exploitation</dd></div>
+          <div><dt>Based in</dt><dd>Tunisia</dd></div>
+          <div><dt>Elsewhere</dt><dd>
+            <a href="https://github.com/{{ site.github.username }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+            {%- for l in site.social.links -%}
+              {%- if l contains 'linkedin.com' -%}<a href="{{ l }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{%- endif -%}
+            {%- endfor -%}
+            <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+          </dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+{%- else -%}
+  {%- comment -%} Later pages: Chirpy's pinned-first pagination, unchanged. {%- endcomment -%}
+  {% assign all_pinned = site.posts | where: 'pin', 'true' %}
+  {% assign all_normal = site.posts | where_exp: 'item', 'item.pin != true and item.hidden != true' %}
+  {% assign posts = '' | split: '' %}
+  {% assign visible_start = paginator.page | minus: 1 | times: paginator.per_page %}
+  {% assign visible_end = visible_start | plus: paginator.per_page %}
+  {% if all_pinned.size > visible_start %}
+    {% if all_pinned.size > visible_end %}
+      {% assign pinned_size = paginator.per_page %}
+    {% else %}
+      {% assign pinned_size = all_pinned.size | minus: visible_start %}
+    {% endif %}
+    {% for i in (visible_start..all_pinned.size) limit: pinned_size %}
+      {% assign posts = posts | push: all_pinned[i] %}
+    {% endfor %}
+  {% else %}
+    {% assign pinned_size = 0 %}
+  {% endif %}
+  {% assign normal_size = paginator.posts | size | minus: pinned_size %}
+  {% if normal_size > 0 %}
+    {% if pinned_size > 0 %}
+      {% assign normal_start = 0 %}
+    {% else %}
+      {% assign normal_start = visible_start | minus: all_pinned.size %}
+    {% endif %}
+    {% assign normal_end = normal_start | plus: normal_size | minus: 1 %}
+    {% for i in (normal_start..normal_end) %}
+      {% assign posts = posts | push: all_normal[i] %}
+    {% endfor %}
+  {% endif %}
+
+<section class="section ledger--page" aria-labelledby="ledger-title">
+  <header class="section-head">
+    <h1 class="section-head__title" id="ledger-title">Writeups, page {{ paginator.page }} of {{ paginator.total_pages }}</h1>
+    <p class="section-head__lede"><a href="{{ '/writeups/' | relative_url }}">All {{ _visible.size }} writeups, by event</a></p>
+  </header>
+  <div id="post-list" class="ledger__list">
+    {% for post in posts %}
+      {% include ym/entry.html post=post heading='h2' excerpt=true %}
+    {% endfor %}
+  </div>
+  {% if paginator.total_pages > 1 %}
+    {% include post-paginator.html %}
+  {% endif %}
+</section>
+{%- endif -%}

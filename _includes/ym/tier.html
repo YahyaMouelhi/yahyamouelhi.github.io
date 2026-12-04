@@ -1,0 +1,32 @@
+{%- comment -%}
+  Resolve a writeup's difficulty into shared variables.
+
+    {% include ym/tier.html post=post %}
+
+  Sets (in the calling scope):
+    ym_tier        easy | medium | hard | '' (no rating)
+    ym_rating      the author's rating key, e.g. "easy-medium"
+    ym_label       display label, e.g. "Easy–Medium"
+    ym_ascending   true for split ratings
+    ym_tier_name   "The Path of the Struggler" …
+    ym_tier_short  "Struggler" …
+    ym_tier_omen   "Waxing moon" …
+{%- endcomment -%}
+{%- assign ym_rating = include.post.difficulty | default: '' | downcase | strip | replace: ' ', '-' | replace: '_', '-' -%}
+{%- assign _ym_r = site.data.difficulty.ratings[ym_rating] -%}
+{%- if _ym_r -%}
+  {%- assign ym_tier = _ym_r.tier -%}
+  {%- assign ym_label = _ym_r.label -%}
+  {%- assign ym_ascending = _ym_r.ascending | default: false -%}
+  {%- assign _ym_t = site.data.difficulty.tiers[ym_tier] -%}
+  {%- assign ym_tier_name = _ym_t.name -%}
+  {%- assign ym_tier_short = _ym_t.short -%}
+  {%- assign ym_tier_omen = _ym_t.omen -%}
+{%- else -%}
+  {%- assign ym_tier = '' -%}
+  {%- assign ym_label = '' -%}
+  {%- assign ym_ascending = false -%}
+  {%- assign ym_tier_name = '' -%}
+  {%- assign ym_tier_short = '' -%}
+  {%- assign ym_tier_omen = '' -%}
+{%- endif -%}

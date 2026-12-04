@@ -1,0 +1,45 @@
+{%- comment -%}
+  One writeup in a ledger list.
+
+    {% include ym/entry.html post=post heading='h2' excerpt=true %}
+
+  The difficulty sigil sits in the margin; the whole row is the link.
+  The event is named from _data/events.yml. With excerpt=true, the line
+  under the title is the technique, as the writeup's own "Category:" line
+  states it (the writeups open with a header block, not a summary, so
+  Chirpy's automatic excerpt would only repeat that block).
+{%- endcomment -%}
+{%- include ym/tier.html post=include.post -%}
+{%- assign _e_h = include.heading | default: 'h2' -%}
+{%- assign _e_key = include.post.categories | first | default: '' -%}
+{%- assign _e_cat = site.data.events[_e_key] -%}
+{%- unless _e_cat -%}{%- assign _e_cat = _e_key | replace: '_', ' ' | replace: '-', ' ' -%}{%- endunless -%}
+<article class="entry{% if ym_tier != '' %} entry--{{ ym_tier }}{% endif %}" data-tier="{{ ym_tier | default: 'none' }}">
+  <div class="entry__mark">
+    {%- if ym_tier != '' -%}
+      {%- include ym/sigil.html tier=ym_tier ascending=ym_ascending size=44 -%}
+    {%- else -%}
+      {%- include ym/sigil.html tier='none' size=44 -%}
+    {%- endif -%}
+  </div>
+  <div class="entry__body">
+    <p class="entry__kicker">
+      {%- if _e_cat != '' -%}<span class="entry__event ym-caps">{{ _e_cat }}</span>{%- endif -%}
+      {%- if ym_tier != '' -%}<span class="entry__rating ym-caps" title="{{ ym_tier_name }}">{{ ym_label }}</span>{%- endif -%}
+    </p>
+    <{{ _e_h }} class="entry__title"><a href="{{ include.post.url | relative_url }}">{{ include.post.title | strip }}</a></{{ _e_h }}>
+    {%- if include.excerpt -%}
+      {%- assign _e_parts = include.post.content | strip_html | split: 'Category:' -%}
+      {%- if _e_parts.size > 1 -%}
+        {%- assign _e_tech = _e_parts[1] | newline_to_br | split: '<br />' | first | remove: '[' | remove: ']' | strip -%}
+        {%- if _e_tech != '' -%}
+        <p class="entry__excerpt">{{ _e_tech | slice: 0 | upcase }}{{ _e_tech | slice: 1, 200 }}</p>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+    <p class="entry__meta">
+      <time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: '%-d %B %Y' }}</time>
+      {%- if include.post.pin -%}<span class="entry__pin ym-caps">Pinned</span>{%- endif -%}
+    </p>
+  </div>
+</article>
