@@ -17,10 +17,6 @@ chambers:
     url: /writeups/
   - id: categories
     url: /categories/
-  - id: projects
-    url: /projects/
-  - id: pentest
-    url: /pentest/
   - id: resources
     url: /resources/
   - id: whoami
