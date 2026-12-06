@@ -719,7 +719,8 @@ html[data-mode='light'] #main-wrapper > .container:has(.card.categories, #page-c
 
   /* keep the reading column calm: the page colour gathers at the left,
      where the text sits, and at the bottom */
-  &::after {
+
+    &::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -728,6 +729,7 @@ html[data-mode='light'] #main-wrapper > .container:has(.card.categories, #page-c
       linear-gradient(90deg, var(--page) 0%, color-mix(in srgb, var(--page) 72%, transparent) 50%, color-mix(in srgb, var(--page) 15%, transparent) 90%),
       linear-gradient(transparent 60%, color-mix(in srgb, var(--page) 70%, transparent));
   }
+
 }
 
 .folio-art--medium::before,

@@ -84,11 +84,15 @@
   }
 }
 
+
+
 #toc-wrapper {
   top: 6rem;
   margin-top: 0.5rem;
   padding: 0 0 2rem !important;
   border: 0;
+  background: transparent !important;
+  box-shadow: none !important;
 
   .panel-heading {
     padding: 0 0 0.75rem !important;
@@ -96,10 +100,12 @@
     font-size: var(--step--1);
     font-weight: 600;
     color: var(--ink-strong);
+    background: transparent !important;
   }
 
   #toc {
     border-left: 1px solid var(--line);
+    background: transparent !important;
   }
 
   .toc-link {
@@ -107,6 +113,7 @@
     font-size: 0.875rem;
     line-height: 1.45;
     text-decoration: none;
+    background: transparent !important;
 
     &:hover {
       color: var(--ink-strong);
@@ -120,8 +127,10 @@
 }
 
 .toc-border-cover {
-  display: none;
+  display: none !important;
 }
+
+
 
 /* ---- Header ---------------------------------------------------- */
 
@@ -666,4 +675,21 @@ html[data-mode='dark'] .ym-ctl--theme {
 
 html[data-mode='dark'] #notification .btn-close {
   filter: invert(1);
+}
+
+
+/* Contents: completely transparent */
+#panel-wrapper #toc-wrapper,
+#panel-wrapper #toc-wrapper *,
+#panel-wrapper .toc-border-cover {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#panel-wrapper #toc-wrapper::before,
+#panel-wrapper #toc-wrapper::after {
+  content: none !important;
 }
