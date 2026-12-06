@@ -19,6 +19,9 @@
 
 <!-- Settings read by the scripts below -->
 {%- assign _tr = site.data.translation -%}
+{%- assign _none = '' | split: '' -%}
+{%- assign _pk = page.keep | default: _none -%}
+{%- assign _keep = _tr.keep | default: _none | concat: _pk -%}
 <script type="application/json" id="ym-config">
 {
   "base": {{ site.baseurl | default: '' | jsonify }},
@@ -26,6 +29,7 @@
   "provider": {{ _tr.provider | default: 'google' | jsonify }},
   "endpoint": {{ _tr.endpoint.url | default: '' | jsonify }},
   "fallback": {{ _tr.fallback | default: '' | jsonify }},
+  "keep": {{ _keep | jsonify }},
   "languages": {{ '/assets/js/ym/languages.json' | relative_url | jsonify }},
   "layout": {{ page.layout | jsonify }}
 }

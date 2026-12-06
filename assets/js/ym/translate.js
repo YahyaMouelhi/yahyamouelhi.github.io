@@ -110,7 +110,7 @@
   ].join(',');
 
   /* Technical tokens that must survive translation verbatim. */
-  var TOKEN = new RegExp([
+  var TOKEN_PARTS = [
     '0x[0-9a-fA-F]+',                                   /* hex values and addresses */
     '\\b(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d{1,5})?\\b',   /* IPv4[:port] */
     '%\\d*\\$?(?:hh|h|ll|l)?[a-zA-Z]\\b',               /* format specifiers */
@@ -118,7 +118,29 @@
     '(?:\\.{1,2})?\\/(?:[\\w.\\-]+\\/?)+',               /* paths: /bin/sh, ./exploit */
     '\\b\\w*_\\w+\\b',                                  /* snake_case identifiers */
     '\\bCVE-\\d{4}-\\d{4,}\\b'
-  ].join('|'), 'g');
+  ];
+
+  /* Names and terms listed under `keep` in _data/translation.yml (and in a
+     post's own `keep:` front matter) stay exactly as written: the handle,
+     event and tool names, exploitation vocabulary. Longest first, so
+     "House of Force" wins over "Force". Matching ignores case, except for
+     terms written in capitals (GOT, NX, PIE), so the word "got" is safe. */
+  function keepPattern(list) {
+    var terms = (list || []).map(function (t) { return String(t).trim(); })
+      .filter(function (t) { return t.length > 1; })
+      .sort(function (a, b) { return b.length - a.length; })
+      .map(function (t) {
+        var loose = t !== t.toUpperCase() || /\d/.test(t);
+        var body = t.split(/\s+/).map(function (w) {
+          var e = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return loose ? e.replace(/[A-Za-z]/g, function (c) { return '[' + c.toLowerCase() + c.toUpperCase() + ']'; }) : e;
+        }).join('\\s+');
+        return '\\b' + body + '\\b';
+      });
+    return terms.join('|');
+  }
+
+  var TOKEN = new RegExp(TOKEN_PARTS.concat(keepPattern(cfg.keep) || []).filter(Boolean).join('|'), 'g');
 
   var guarded = false;
 
@@ -133,7 +155,15 @@
       el.setAttribute('translate', 'no');
     });
 
-    var scopes = document.querySelectorAll('.content, .entry__excerpt, .folio__title, .post-desc, .entry__title');
+    /* The whole page body, the footer and the phone menu: the handle and
+       the keep list apply everywhere, not only inside writeups. Scopes that
+       sit inside another scope are skipped so no text is walked twice. */
+    var scopes = Array.prototype.filter.call(
+      document.querySelectorAll('main, .ym-footer, #sidebar, .content, .entry__excerpt, .folio__title, .post-desc, .entry__title'),
+      function (el, i, all) {
+        return !Array.prototype.some.call(all, function (o) { return o !== el && o.contains(el); });
+      }
+    );
     Array.prototype.forEach.call(scopes, function (scope) {
       var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
         acceptNode: function (n) {

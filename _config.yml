@@ -7,9 +7,9 @@ theme: jekyll-theme-chirpy
 
 # ── Identity ──────────────────────────────────────────────────
 title:       "4N7H4R4X"
-tagline:     "[+] Educational CTF writeups covering Binary Exploitation and more topics"
+tagline:     "Educational CTF writeups on binary exploitation and related topics"
 description: >-
-  CTF writeups covering Binary Exploitation and other topics .
+  CTF writeups on binary exploitation and related topics, explained step by step.
 
 url:     "https://yahyamouelhi.github.io"
 baseurl: ""

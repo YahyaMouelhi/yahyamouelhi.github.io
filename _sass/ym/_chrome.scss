@@ -606,67 +606,7 @@ html[data-mode='dark'] .ym-ctl--theme {
   opacity: 0.5;
 }
 
-/* ---- Footer ---------------------------------------------------- */
-
-footer.ym-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  max-width: var(--wrap);
-  margin: 0 auto;
-  padding: 2.25rem 0 2.75rem;
-  border-top: 1px solid var(--line);
-  color: var(--ink-faint);
-  font-size: var(--step--1);
-
-  p {
-    margin: 0;
-  }
-
-  a {
-    color: var(--ink-muted);
-    font-weight: 400;
-    text-decoration: none;
-
-    &:hover {
-      color: var(--ink-strong);
-    }
-  }
-}
-
-.ym-footer__id {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-}
-
-.ym-footer__mark {
-  font-size: 1.2rem;
-  color: var(--ink-strong) !important;
-}
-
-.footer-prompt {
-  margin-right: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.8em;
-  color: var(--ink-faint);
-}
-
-.ym-footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ym-footer__built {
-  color: var(--ink-faint);
-}
+/* The footer lives in _footer.scss. */
 
 #tail-wrapper {
   margin-top: 0 !important;

@@ -1,0 +1,17 @@
+# TEMPLATE: one project.
+# Paste this at the end of _data/projects.yml (and delete the `[]` line
+# that makes the list empty). Keep the two-space indentation exactly.
+# Only `name` and `summary` are required.
+
+- name: Project name
+  kind: Challenge set              # e.g. Challenge set, CTF, Tool, Archive
+  summary: >-
+    One or two plain sentences about what it is and who it is for.
+  stack: [Binary exploitation, C, Linux x86-64]
+  repo: https://github.com/yahyamouelhi/your-repo
+  # demo: https://example.com       # live demo, if there is one
+  # image: /assets/images/projects/your-project.webp   # screenshot
+  # image_alt: What the screenshot shows
+  # writeups: my_event_2026         # shows a link to that event's writeups
+  year: 2026
+  featured: false                  # true gives it a wide plate at the top

@@ -33,6 +33,78 @@ endpoint:
   #   POST {url}/translate  {q: [..], source, target, format: "text"}
   #                         -> { "translatedText": [..] }
 
+# Names and terms that stay exactly as written in every language: the
+# handle, event and tool names, exploitation vocabulary. Matching ignores
+# case (except all-capitals terms such as GOT or NX, which only match as
+# written, so the word "got" is never touched) and applies to the whole page, not only to writeups. Code blocks,
+# inline code, hex values, paths, flags and snake_case names are always
+# kept and need no entry here. For a term that belongs to one writeup only,
+# list it in that post's front matter instead:  keep: ["Zakat", "bumpy road"]
+keep:
+  # identity
+  - 4N7H4R4X
+  - Yahya Mouelhi
+  - YahyaMouelhi
+  - Xav
+  # events and organisers
+  - Ramadan CTF
+  - CyberMaze
+  - Cybersicca
+  - Securinets
+  - Engineers Spark
+  - Hack The Box
+  - HackTheBox
+  - TryHackMe
+  - VulnHub
+  - Proving Grounds
+  - picoCTF
+  # tools
+  - pwntools
+  - Ghidra
+  - GDB
+  - pwndbg
+  - GEF
+  - IDA
+  - radare2
+  - Docker
+  - Nmap
+  - Burp Suite
+  - Metasploit
+  - one_gadget
+  - ROPgadget
+  - checksec
+  - readelf
+  - objdump
+  - strace
+  - ltrace
+  # exploitation vocabulary
+  - House of Force
+  - House of Spirit
+  - House of Orange
+  - ret2libc
+  - ret2win
+  - ret2csu
+  - ret2dlresolve
+  - SROP
+  - ROP
+  - JOP
+  - GOT
+  - PLT
+  - ASLR
+  - PIE
+  - NX
+  - RELRO
+  - stack canary
+  - tcache
+  - fastbin
+  - unsorted bin
+  - format string
+  - shellcode
+  - libc
+  - glibc
+  - pwn
+  - CTF
+
 fallback: translate.goog   # offer a proxied copy when the provider fails; set to "" to disable
 
 # Languages offered by the Google provider, exactly as its element

@@ -70,10 +70,10 @@ All paths below are inside `site/`.
 | What | File |
 |---|---|
 | Site title, description, URL, avatar, GitHub/LinkedIn, timezone | `_config.yml` |
-| Navbar items and their order (Home, Writeups, Projects, Pentest, Whoami) | `_data/gate.yml` |
+| Navbar items and their order (Home, Writeups, Categories, Projects, Pentest, Resources, Whoami) | `_data/gate.yml` |
 | Navbar markup (links, search, language, theme button) | `_includes/topbar.html` |
 | Phone menu | `_includes/sidebar.html` |
-| Footer (copyright, links, "made by Xav" signature) | `_includes/footer.html` |
+| Footer (brand, Explore and Elsewhere links, copyright, "made by Xav" signature) | `_includes/footer.html`, styles in `_sass/ym/_footer.scss` |
 | Favicons (round pfp) | `assets/img/favicons/` + `_includes/favicons.html` |
 | Contact icons used by Chirpy | `_data/contact.yml` |
 
@@ -87,7 +87,7 @@ All paths below are inside `site/`.
 | Projects | `_layouts/projects.html`, card: `_includes/ym/project.html` | `_data/projects.yml` |
 | Pentest | `_layouts/pentest.html` | `_data/pentest.yml` |
 | Whoami | `_tabs/whoami.md` (the terminal) | script: `assets/js/ym/term.js` |
-| Resources (not in the navbar, still at `/resources/`) | `_layouts/resources.html` | `_data/resources.yml` |
+| Resources | `_layouts/resources.html` | `_data/resources.yml` |
 | Categories / Tags | `_tabs/categories.md`, `_tabs/tags.md` (Chirpy) | n/a |
 
 The order and icon of each tab page is in the front matter of its `_tabs/*.md`
@@ -129,7 +129,8 @@ file. The navbar itself follows `_data/gate.yml`.
 | `_front.scss` | **home page**: loader, hero, eclipse fallback, stats, sections, and at the bottom the **background pictures** of the hero and each section |
 | `_writeup.scss` | a writeup's header and layout |
 | `_sections.scss` | Writeups / Projects / Pentest / Resources pages and **the Whoami terminal** |
-| `_translate.scss` | the language picker |
+| `_footer.scss` | the footer |
+| `_translate.scss` | the language picker, and layout rules for translated pages |
 | `_power.scss` | cursor, writeup art, footer signature, hover effects |
 | `_motion.scss` | reduced-motion rules |
 
@@ -198,7 +199,7 @@ ffmpeg -i in.mp4 -an -vf "fps=30,scale=1280:-2,format=yuv420p" -c:v libx264 -crf
 |---|---|
 | Add a writeup | new file in `_posts/` (front matter above), images in `assets/images/…` |
 | Add an event name | `_data/events.yml` |
-| Add a project | `_data/projects.yml` (fields explained at the top of the file) |
+| Add a project | `_data/projects.yml` (empty for now; delete the `[]` line and paste `docs/templates/project-entry.yml`) |
 | Change the about text on Whoami | `_tabs/whoami.md`, inside the `data-out="about"` block |
 | Change skills / links / Discord on Whoami | same file, blocks `skills`, `links`, `discord` |
 | Add a terminal command | `assets/js/ym/term.js` → `COMMANDS` (and `resolve` for aliases) |
@@ -206,7 +207,8 @@ ffmpeg -i in.mp4 -an -vf "fps=30,scale=1280:-2,format=yuv420p" -c:v libx264 -crf
 | Change the home hero text | `_layouts/home.html` (hero section) |
 | Change the "About" text on the home page | `_layouts/home.html`, section `front-about` |
 | Change colours | `_sass/ym/_tokens.scss` |
-| Put Resources back in the navbar | add `- id: resources / url: /resources/` in `_data/gate.yml` |
+| Add a resource, project, writeup or pentest note from a template | `docs/TEMPLATES.md` |
+| Keep a word untranslated | `keep:` list in `_data/translation.yml`, or `keep:` in one post's front matter |
 | Change the footer signature | `_includes/footer.html` (`xav-sig`) + styles in `_power.scss` |
 
 ## 6. Not in use

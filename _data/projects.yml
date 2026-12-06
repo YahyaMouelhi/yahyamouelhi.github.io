@@ -1,8 +1,11 @@
 # =============================================================
 #  Projects — rendered by the Projects tab (_layouts/projects.html)
 #
-#  Every entry below is a public repository on github.com/yahyamouelhi.
-#  Descriptions paraphrase the repository's own description.
+#  The list is empty on purpose. The Projects page and the home page's
+#  Projects section show up as soon as you add the first entry below.
+#  To add one, delete the `[]` on the last line and paste an entry
+#  (a ready-made one is in docs/templates/project-entry.yml).
+#  The previous entries are saved in docs/templates/projects-previous.yml.
 #
 #  Fields (only `name` and `summary` are required):
 #    name:       display name
@@ -18,64 +21,4 @@
 #    featured:   true to give the entry a wide plate at the top
 # =============================================================
 
-- name: Ramadan Pwn Challenges 2026
-  kind: Challenge set
-  summary: >-
-    Every binary exploitation challenge from the online Ramadan CTF run by
-    Engineers Spark, with handouts and sources.
-  stack: [Binary exploitation, C, Linux x86-64]
-  repo: https://github.com/YahyaMouelhi/ramadhan-pwn-challenges-2026
-  writeups: ramadan_ctf_2026
-  year: 2026
-  featured: true
-
-- name: CyberMaze V5 challenges
-  kind: Challenge set
-  summary: >-
-    The challenges written for CyberMaze 5, with everything needed to run
-    and solve them.
-  stack: [Binary exploitation, ROP, JOP]
-  repo: https://github.com/YahyaMouelhi/cybermaze_v5
-  writeups: cybermaze_v5
-  year: 2025
-  featured: true
-
-- name: Cybersicca challenges vol. 1
-  kind: Challenge set
-  summary: >-
-    Cryptography and misc challenges with hints, built around basic hashing.
-  stack: [Cryptography, Misc, C]
-  repo: https://github.com/YahyaMouelhi/CybersiccaChallsVol1
-  year: 2024
-
-- name: Cybersicca CTF vol. 2
-  kind: CTF
-  summary: >-
-    The second Cybersicca CTF, aimed at beginners and built to teach the
-    basics of penetration testing.
-  stack: [Beginner CTF, Pentesting, Web]
-  repo: https://github.com/YahyaMouelhi/cybersicca_ctf_vol2
-  year: 2024
-
-- name: Cybersicca CTF vol. 1
-  kind: CTF
-  summary: A simple CTF for beginners.
-  stack: [Beginner CTF, Web]
-  repo: https://github.com/YahyaMouelhi/cybersicca_ctf_vol1
-  year: 2023
-
-- name: CTF writeups
-  kind: Archive
-  summary: Writeups for the CTF challenges played, kept as a repository.
-  stack: [Writeups]
-  repo: https://github.com/YahyaMouelhi/ctf-writeups
-  year: 2025
-
-- name: This archive
-  kind: Archive
-  summary: >-
-    The site you are reading: a Jekyll and Chirpy codex of binary
-    exploitation writeups.
-  stack: [Jekyll, Chirpy, Sass, JavaScript]
-  repo: https://github.com/YahyaMouelhi/yahyamouelhi.github.io
-  year: 2026
+[]

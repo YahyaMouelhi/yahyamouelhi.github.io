@@ -1,0 +1,196 @@
+/* =============================================================
+   Footer — a brand block, two link columns and a bottom bar.
+
+   Every colour is a theme token (--ink*, --line*, --accent), and the
+   tokens change with html[data-mode], so light and dark both work with
+   no extra rules here. Markup: _includes/footer.html. The maker's
+   signature (.xav-sig) is styled in _power.scss.
+   ============================================================= */
+
+@use 'tokens' as *;
+
+footer.ym-footer {
+  position: relative;
+
+  /* Chirpy gives every <footer> a fixed height (5rem, 6rem on phones) and
+     its own top border. This footer is taller and draws its own hairline,
+     so it sizes to its content instead; without this its background and
+     border stopped short and the text spilled out below. */
+  height: auto;
+  min-height: 0;
+  border-top: 0;
+
+  /* Chirpy paints every <footer> with the page colour. Transparent lets the
+     page's background picture show through behind the footer. */
+  background: transparent;
+
+  max-width: var(--wrap);
+  margin: clamp(4rem, 10vh, 7rem) auto 0;
+  padding: 3rem 0 1.75rem;
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+
+  /* a hairline with a short crimson lead-in, instead of a plain rule */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0, var(--accent) 3rem, var(--line) 3rem);
+  }
+
+  p,
+  ul,
+  h2 {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: var(--ink-muted);
+    font-weight: 400;
+    text-decoration: none;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
+    transition: background-size 420ms var(--ease-power), color 200ms ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--ink-strong);
+      background-size: 100% 1px;
+    }
+  }
+}
+
+/* ---- Blocks ---------------------------------------------------- */
+
+.ym-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 2.5rem clamp(2rem, 6vw, 5rem);
+}
+
+.ym-footer__brand {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.ym-footer__prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.footer-prompt {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  overflow-wrap: anywhere;
+}
+
+.ym-footer__caret {
+  width: 0.5em;
+  height: 1em;
+  background: var(--accent);
+  animation: ym-footer-blink 1.1s steps(1) infinite;
+}
+
+@keyframes ym-footer-blink {
+  50% { opacity: 0; }
+}
+
+.ym-footer__about {
+  max-width: 34ch;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.ym-footer__col {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  min-width: 0;
+
+  ul {
+    display: grid;
+    gap: 0.55rem;
+    justify-items: start;
+  }
+}
+
+.ym-footer__title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---- Bottom bar ------------------------------------------------ */
+
+.ym-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 2.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.ym-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+}
+
+.ym-footer__sep {
+  color: var(--line-strong);
+}
+
+.ym-footer__built {
+  color: var(--ink-faint);
+}
+
+/* ---- Small screens --------------------------------------------- */
+
+@media (max-width: 767px) {
+  footer.ym-footer {
+    padding-top: 2.25rem;
+  }
+
+  .ym-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .ym-footer__brand {
+    grid-column: 1 / -1;
+  }
+
+  .ym-footer__bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ym-footer__caret {
+    animation: none;
+  }
+
+  footer.ym-footer a {
+    transition: none;
+  }
+}

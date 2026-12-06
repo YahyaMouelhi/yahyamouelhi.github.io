@@ -23,7 +23,7 @@
             {%- if _is_pentest_post and ch.id == 'pentest' -%}{%- assign _par = true -%}{%- endif -%}
             {%- if _is_pentest_post == false and ch.id == 'writeups' -%}{%- assign _par = true -%}{%- endif -%}
           {%- endif -%}
-          {%- if page.layout == 'category' or page.layout == 'categories' or page.layout == 'tag' or page.layout == 'tags' -%}
+          {%- if page.layout == 'category' or page.layout == 'tag' or page.layout == 'tags' -%}
             {%- if ch.id == 'writeups' -%}{%- assign _par = true -%}{%- endif -%}
           {%- endif -%}
         <li><a href="{{ ch.url | relative_url }}"{% if _cur %} aria-current="page"{% elsif _par %} class="is-parent"{% endif %}>{{ site.data.locales[include.lang].tabs[ch.id] | default: ch.id | capitalize }}</a></li>

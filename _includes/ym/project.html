@@ -13,7 +13,7 @@
   <div class="relic__main">
   {%- if pj.image -%}
   <figure class="relic__figure">
-    <img src="{{ pj.image | relative_url }}" alt="{{ pj.image_alt | default: pj.name | escape }}" loading="lazy">
+    <img src="{{ pj.image | relative_url }}" alt="{{ pj.image_alt | default: pj.name | escape }}" loading="lazy" decoding="async">
   </figure>
   {%- endif -%}
   <div class="relic__body">

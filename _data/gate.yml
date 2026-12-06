@@ -1,7 +1,5 @@
 # =============================================================
-#  The sections in the header, in the order shown. Resources is
-#  left out on purpose: its page still exists, it is just not linked
-#  from the header or the home page.
+#  The sections in the header, in the order shown.
 #
 #  Read by _includes/topbar.html (the header's links),
 #  _includes/sidebar.html (the phone menu) and _layouts/home.html
@@ -17,9 +15,13 @@
 chambers:
   - id: writeups
     url: /writeups/
+  - id: categories
+    url: /categories/
   - id: projects
     url: /projects/
   - id: pentest
     url: /pentest/
+  - id: resources
+    url: /resources/
   - id: whoami
     url: /whoami/

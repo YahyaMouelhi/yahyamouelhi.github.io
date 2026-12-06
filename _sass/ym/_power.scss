@@ -464,38 +464,16 @@ html:has(.whoami-page) .ym-footer {
   display: none !important;
 }
 
-/* ---- Footer links: a sweep, like everything else ---------------- */
-
-footer.ym-footer {
-  margin-top: clamp(4rem, 10vh, 7rem);
-
-  a {
-    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
-    transition: background-size 420ms var(--ease-power), color 200ms ease;
-
-    &:hover {
-      color: var(--ink-strong);
-      background-size: 100% 1px;
-    }
-  }
-}
-
-/* ---- The maker's signature, bottom right ------------------------
+/* ---- The maker's signature, in the footer's bottom bar ----------
    Small on purpose: a crimson diamond, "made by" in mono, and "Xav"
    with a hand-drawn crimson stroke under it, faint at rest. On hover
    the stroke draws itself in full, the diamond turns and the name
-   scrambles for a beat (power.js: initXavSig). */
-
-.ym-footer__links {
-  margin-left: auto;
-}
+   scrambles for a beat (power.js: initXavSig). Placement: _footer.scss. */
 
 footer.ym-footer a.xav-sig.xav-sig {
   display: inline-flex;
   align-items: baseline;
   gap: 0.55rem;
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--line);
   color: var(--ink-faint) !important;
   text-decoration: none;
   background: none !important;
@@ -554,16 +532,6 @@ footer.ym-footer a.xav-sig.xav-sig {
     stroke-dashoffset: 0.62;
     opacity: 0.55;
     transition: stroke-dashoffset 650ms var(--ease-power), opacity 250ms ease;
-  }
-}
-
-/* small screens: the signature takes its own row, under the rest */
-@media (max-width: 767px) {
-  .ym-footer__links { margin-left: 0; }
-
-  footer.ym-footer a.xav-sig.xav-sig {
-    padding-left: 0;
-    border-left: 0;
   }
 }
 

@@ -1,29 +1,60 @@
-<!-- Footer: overrides Chirpy's default. Who keeps the archive, where
-     else to find them, what it is built with, and the maker's signature
-     (Xav). Whoami has no footer at all: CSS hides it there
+<!-- Footer: overrides Chirpy's default. Three blocks (who keeps the
+     archive, where to go, where else to find them) and a bottom bar
+     (copyright, what it is built with, the maker's signature).
+     Names, the prompt and the handle are marked translate="no" so a
+     translated page keeps them as written. Colours come from the theme
+     tokens, so it follows light and dark by itself (_sass/ym/_footer.scss).
+     Whoami has no footer at all: CSS hides it there
      (_power.scss: html:has(.whoami-page)), since Chirpy renders this
      include once for the whole site (include_cached). -->
-<footer aria-label="Site Info" class="ym-footer ym-footer--full">
-  <div class="ym-footer__id">
-    <p class="ym-footer__sig">
-      <span class="footer-prompt" translate="no">root@4n7h4r4x:~#</span>
+<footer aria-label="Site Info" class="ym-footer">
+  <div class="ym-footer__grid">
+
+    <div class="ym-footer__brand">
+      <p class="ym-footer__prompt" translate="no"><span class="footer-prompt">root@4n7h4r4x:~#</span><span class="ym-footer__caret" aria-hidden="true"></span></p>
+      <p class="ym-footer__about">Binary exploitation and CTF writeups, explained step by step.</p>
+    </div>
+
+    <nav class="ym-footer__col" aria-labelledby="ym-footer-explore">
+      <h2 class="ym-footer__title" id="ym-footer-explore">Explore</h2>
+      <ul>
+        {%- for ch in site.data.gate.chambers -%}
+        <li><a href="{{ ch.url | relative_url }}">{{ site.data.locales[include.lang].tabs[ch.id] | default: ch.id | capitalize }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <nav class="ym-footer__col" aria-labelledby="ym-footer-elsewhere">
+      <h2 class="ym-footer__title" id="ym-footer-elsewhere">Elsewhere</h2>
+      <ul>
+        {%- for l in site.social.links -%}
+          {%- if l contains 'github.com' -%}
+        <li><a href="{{ l }}" target="_blank" rel="noopener noreferrer" translate="no">GitHub</a></li>
+          {%- elsif l contains 'linkedin.com' -%}
+        <li><a href="{{ l }}" target="_blank" rel="noopener noreferrer" translate="no">LinkedIn</a></li>
+          {%- elsif l contains 'facebook.com' -%}
+        <li><a href="{{ l }}" target="_blank" rel="noopener noreferrer" translate="no">Facebook</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if site.social.email -%}
+        <li><a href="mailto:{{ site.social.email }}">Email</a></li>
+        {%- endif -%}
+      </ul>
+    </nav>
+
+  </div>
+
+  <div class="ym-footer__bar">
+    <p class="ym-footer__legal">
       &copy; <time>{{ 'now' | date: '%Y' }}</time>
       <span translate="no">Yahya Mouelhi</span>
+      <span class="ym-footer__sep" aria-hidden="true">&middot;</span>
+      <span class="ym-footer__built">Built with <a href="https://jekyllrb.com" target="_blank" rel="noopener noreferrer" translate="no">Jekyll</a> and <a href="https://github.com/cotes2020/jekyll-theme-chirpy" target="_blank" rel="noopener noreferrer" translate="no">Chirpy</a></span>
     </p>
+    <a class="xav-sig" href="https://github.com/misindexedxavr" target="_blank" rel="noopener noreferrer" aria-label="Made by Xav, on GitHub">
+      <i class="xav-sig__tick" aria-hidden="true"></i>
+      <span class="xav-sig__by" aria-hidden="true">made by</span>
+      <span class="xav-sig__name" aria-hidden="true">Xav<svg class="xav-sig__stroke" viewBox="0 0 64 10" preserveAspectRatio="none"><path pathLength="1" d="M2 7.5c10-3.4 20-4.6 31-3 9.5 1.4 17.5 1 29-2.8"/></svg></span>
+    </a>
   </div>
-  <ul class="ym-footer__links">
-    {%- if site.github.username -%}
-    <li><a href="https://github.com/{{ site.github.username }}" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-    {%- endif -%}
-    {%- for l in site.social.links -%}
-      {%- if l contains 'linkedin.com' -%}<li><a href="{{ l }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>{%- endif -%}
-    {%- endfor -%}
-    <li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li>
-    <li class="ym-footer__built">Built with <a href="https://jekyllrb.com" target="_blank" rel="noopener noreferrer">Jekyll</a> and <a href="https://github.com/cotes2020/jekyll-theme-chirpy" target="_blank" rel="noopener noreferrer">Chirpy</a></li>
-  </ul>
-  <a class="xav-sig" href="https://github.com/misindexedxavr" target="_blank" rel="noopener noreferrer" aria-label="Made by Xav, on GitHub">
-    <i class="xav-sig__tick" aria-hidden="true"></i>
-    <span class="xav-sig__by" aria-hidden="true">made by</span>
-    <span class="xav-sig__name" aria-hidden="true">Xav<svg class="xav-sig__stroke" viewBox="0 0 64 10" preserveAspectRatio="none"><path pathLength="1" d="M2 7.5c10-3.4 20-4.6 31-3 9.5 1.4 17.5 1 29-2.8"/></svg></span>
-  </a>
 </footer>

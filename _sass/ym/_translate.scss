@@ -412,3 +412,69 @@ html.translated-ltr,
 html.translated-rtl {
   margin-top: 0 !important;
 }
+
+/* ---- The pointer inside the picker ------------------------------
+   The custom pointer (power.js) hides the native arrow on the whole page
+   (_power.scss: html.has-fx-cursor * { cursor: none }) and draws its own
+   dot and ring in a fixed layer. A modal <dialog> opens in the browser's
+   top layer, which sits above every z-index, so the dot and ring end up
+   behind it and the mouse seemed to vanish. While the picker is open the
+   custom pointer is hidden and the native one comes back. */
+
+html:has(dialog[open]) .fx-cursor {
+  display: none !important;
+}
+
+html.has-fx-cursor .ym-lang,
+html.has-fx-cursor .ym-lang *,
+html.has-fx-cursor .ym-lang::backdrop {
+  cursor: auto !important;
+}
+
+html.has-fx-cursor .ym-lang :is(button, a, summary, label, [role='button']),
+html.has-fx-cursor .ym-lang .ym-lang__item,
+html.has-fx-cursor .ym-lang .ym-lang__close {
+  cursor: pointer !important;
+}
+
+html.has-fx-cursor .ym-lang :is(input, textarea) {
+  cursor: text !important;
+}
+
+/* ---- Translated pages: longer words must not break the layout ----
+   Most languages run longer than English. Google adds
+   html.translated-ltr / html.translated-rtl once a page is translated,
+   so these rules only apply then. */
+
+html.translated-ltr,
+html.translated-rtl {
+  .masthead__nav ul {
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  }
+
+  .masthead__nav a {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  :is(h1, h2, h3, h4, .hero__title, .front-part__title, .relic__name, .entry__title, .phase__title) {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  :is(.pbtn, .codex-filter__btn, .ym-footer__col a, .chapters__list a) {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+
+/* Seven links in the header on mid-size screens */
+@media (min-width: 850px) and (max-width: 1099px) {
+  .masthead__nav ul {
+    gap: 0.75rem;
+  }
+
+  .masthead__nav a {
+    font-size: 0.875rem;
+  }
+}

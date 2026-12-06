@@ -169,7 +169,7 @@
     var ring = c.firstChild, dot = c.lastChild, label = ring.firstChild;
     root.classList.add('has-fx-cursor');
 
-    var x = -100, y = -100, rx = -100, ry = -100, vx = 0, vy = 0, shown = false, labelled = false;
+    var x = -100, y = -100, rx = -100, ry = -100, vx = 0, vy = 0, shown = false, labelled = false, idle = false;
     var LINK = 'a, button, [role="button"], summary, label, select, .codex-filter__btn, [data-cursor]';
     var TEXT = '.content p, .content li, .content td';
     var FIELD = 'input, textarea, [contenteditable="true"]';
@@ -177,6 +177,7 @@
     window.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
       x = e.clientX; y = e.clientY;
+      idle = false;
       dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
       if (!shown) { shown = true; rx = x; ry = y; c.classList.remove('is-hidden'); }
     }, { passive: true });
@@ -184,6 +185,12 @@
     /* the ring: eased toward the pointer, stretched by its speed */
     G.ticker.add(function () {
       if (!shown) return;
+      /* nothing to draw once the ring has caught up with a still pointer */
+      if (!idle && Math.abs(x - rx) < 0.05 && Math.abs(y - ry) < 0.05 && Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) {
+        idle = true;
+        ring.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      }
+      if (idle) return;
       var nx = rx + (x - rx) * 0.24, ny = ry + (y - ry) * 0.24;
       vx = nx - rx; vy = ny - ry;
       rx = nx; ry = ny;
