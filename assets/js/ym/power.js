@@ -389,6 +389,20 @@
     batch('.front-about__facts, .front-about__portrait', { y: 40, opacity: 0 });
     batch('.hrun:not(.is-running) .pcard', { y: 50, opacity: 0 });
 
+    /* The difficulty filter on Writeups (site.js) hides and shows entries,
+       which moves the rest of the page. An entry that sat far down when the
+       page loaded keeps its reveal trigger at that old spot and would stay
+       invisible, so show what the filter leaves visible and let the
+       triggers measure the page again. */
+    $$('.codex-filter__btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.requestAnimationFrame(function () {
+          G.set($$('.entry:not([hidden])'), { opacity: 1, y: 0, clearProps: 'transform' });
+          ST.refresh();
+        });
+      });
+    });
+
     /* pictures inside a writeup */
     var imgs = $$('.content img');
     if (imgs.length && window.IntersectionObserver) {
@@ -523,11 +537,13 @@
     /* the avatar arrives, the ring around it fills with the count */
     tl.fromTo('.loader__pfp', { scale: 0.7, opacity: 0, filter: 'grayscale(1) brightness(0.4)' }, { scale: 1, opacity: 1, filter: 'grayscale(0) brightness(1)', duration: 0.9, ease: 'expo.out' }, 0);
     tl.to('.loader__arc', { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, 0);
-    tl.to('.loader__avatar', { scale: 1.06, duration: 0.15, yoyo: true, repeat: 1, ease: 'power2.out' }, 1.05);
-    tl.to('.loader__inner', { opacity: 0, y: -20, duration: 0.4, ease: 'power2.in' }, 1.15);
-    tl.to('.loader__panel--top', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, 1.3);
-    tl.to('.loader__panel--bottom', { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, 1.3);
-    return 1.55;
+    tl.to('.loader__avatar', { scale: 1.06, duration: 0.15, yoyo: true, repeat: 1, ease: 'power2.out' }, 0.9);
+    tl.to('.loader__inner', { opacity: 0, y: -20, duration: 0.4, ease: 'power2.in' }, 1);
+    tl.to('.loader__panel--top', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, 1.1);
+    tl.to('.loader__panel--bottom', { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, 1.1);
+    /* the whole loader lasts 2 seconds (the last tween ends at 1.1 + 0.9);
+       the number is when the hero's entrance starts, under the wipe */
+    return 1.35;
   }
 
   function initMarquee() {

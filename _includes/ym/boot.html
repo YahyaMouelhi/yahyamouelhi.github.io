@@ -9,9 +9,9 @@
     the motion layer (power.js) may hide what it is about to animate.
   - Writeups: <html data-tier> carries the difficulty, and "ym-intro" arms the
     entrance sequence only for a fresh navigation with motion allowed.
-  - Home: "ym-gate-intro" arms the hero's entrance (the Atelier painted in,
-    about two seconds, never in the way) once per session, on a fresh
-    navigation; any other visit gets the short "ym-gate-quick" fade.
+  - Home: "ym-gate-intro" arms the logo loader and the hero's entrance
+    (about two seconds, never in the way) on every visit to the home page,
+    unless the reader asked for less motion.
   - Page transitions: the cross-document view transition is CSS only
     (_sass/ym/_base.scss). When the browser abandons one (the tab was
     hidden mid-navigation, say) it rejects the transition's promises; they
@@ -44,10 +44,8 @@
   r.setAttribute('data-tier', '{{ ym_tier }}');
   {%- endif %}
   {%- if page.layout == 'home' %}
-  try { n = performance.getEntriesByType('navigation')[0]; } catch (e) {}
   if (!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    try { s = sessionStorage.getItem('ym-gate'); sessionStorage.setItem('ym-gate', '1'); } catch (e) { s = '1'; }
-    r.classList.add(!s && !(n && n.type !== 'navigate') && !location.hash ? 'ym-gate-intro' : 'ym-gate-quick');
+    r.classList.add('ym-gate-intro');
   }
   {%- endif %}
   {%- if page.layout == 'post' %}

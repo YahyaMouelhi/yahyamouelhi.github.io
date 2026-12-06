@@ -18,28 +18,21 @@ plates:
   resources: { lg: plate-resources.webp, sm: plate-resources-560.webp, focus: "60% 50%" }
   spine:     { lg: plate-spine.webp,     sm: plate-spine.webp,         focus: "50% 50%" }
 
-# The writeups' art, by difficulty tier. Each writeup takes one entry from
-# its tier's list (_includes/ym/art.html picks it from the title, so a
-# writeup always gets the same one): behind its header, and as the preview
-# that follows the pointer over it in lists. Grow a list to vary them more.
+# The writeups' art, by difficulty tier: ONE picture per tier, so every
+# writeup of that tier shows the same one behind its header
+# (_includes/ym/art.html reads it). Files live in assets/img/plates/.
 #
-#   img:    a still plate          video + poster:  a silent loop
-#   focus:  object-position of the crop
+#   img:    the picture (landscape, about 2560 px wide, WebP)
+#   focus:  which part of the picture stays in view when it is cropped
+#           to the window: "x% y%" (50% 50% = centre)
 #
-#   easy    The Path of the Struggler  the swordsman alone, the long road
-#   medium  The Crimson Omen           the horde, the battlefield
-#   hard    The Eclipse                the eclipse and what comes through it
+#   easy    The Path of the Struggler  (easy, easy-medium)
+#   medium  The Crimson Omen           (medium, medium-hard)
+#   hard    The Eclipse                (hard, insane)
 tiers:
   easy:
-    - { video: loop-easy.mp4, poster: loop-easy-poster.webp, focus: "60% 55%" }
-    - { img: plate-pentest.webp, focus: "35% 35%" }
-    - { img: plate-projects.webp, focus: "50% 50%" }
+    - { img: difficulty-easy.webp,   focus: "50% 45%" }
   medium:
-    - { img: plate-medium.webp, focus: "50% 45%" }
-    - { img: plate-writeups.webp, focus: "50% 40%" }
-    - { img: plate-resources.webp, focus: "60% 50%" }
-  hard:    # order matters: megaman-iac, the only Hard writeup so far, lands on the eclipse loop
-    - { img: plate-ascent.webp, focus: "50% 45%" }
-    - { img: plate-beast.webp, focus: "50% 40%" }
-    - { video: loop-hard.mp4, poster: loop-hard-poster.webp, focus: "50% 32%" }
-    - { img: plate-spine.webp, focus: "50% 40%" }
+    - { img: difficulty-medium.webp, focus: "50% 45%" }
+  hard:
+    - { img: difficulty-hard.webp,   focus: "50% 45%" }
