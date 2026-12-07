@@ -934,58 +934,14 @@ html[data-mode='dark'] .front-plate__frame {
   align-items: start;
 }
 
-/* A dark print, like the Atelier: the dots are a mask, painted bone.
-   On hover it splits into crimson and steel for a moment. */
+/* The About picture: a plain, still photograph (assets/images/about-photo.webp,
+   set in home.html). No hover effect, nothing moves. */
 .front-about__portrait {
-  position: relative;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 14px;
-  background: #0b0b0d;
+  background: #0b0b0d center / cover no-repeat;
   box-shadow: 0 0 0 1px var(--line);
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    -webkit-mask: url('../img/portrait-dots.png') center / 100% 100% no-repeat;
-    mask: url('../img/portrait-dots.png') center / 100% 100% no-repeat;
-  }
-
-  &::before {
-    background: #ece8dd;
-    z-index: 1;
-  }
-
-  &::after {
-    background: var(--accent);
-    opacity: 0;
-    mix-blend-mode: screen;
-  }
-
-  &:hover::before {
-    animation: about-glitch 620ms steps(2) 1;
-  }
-
-  &:hover::after {
-    animation: about-split 620ms steps(2) 1;
-  }
-}
-
-@keyframes about-glitch {
-  0% { transform: translate(0); clip-path: inset(0 0 0 0); }
-  20% { transform: translate(-4px, 1px); clip-path: inset(12% 0 58% 0); }
-  40% { transform: translate(3px, -2px); clip-path: inset(48% 0 22% 0); }
-  60% { transform: translate(-2px, 0); clip-path: inset(70% 0 6% 0); }
-  80% { transform: translate(2px, 1px); clip-path: inset(4% 0 80% 0); }
-  100% { transform: none; clip-path: inset(0 0 0 0); }
-}
-
-@keyframes about-split {
-  0%, 100% { opacity: 0; transform: none; }
-  20% { opacity: 0.9; transform: translate(6px, 0); }
-  60% { opacity: 0.7; transform: translate(-5px, 2px); }
 }
 
 .front-about__big {
