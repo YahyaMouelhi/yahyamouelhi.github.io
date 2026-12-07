@@ -4,13 +4,13 @@
  *
  *  - Where: centred on .hero__sun (CSS decides the place and size; the CSS
  *    version of the sun is what shows without WebGL).
- *  - Pointer: the bright "diamond" on the rim turns toward the pointer and
- *    the disc leans a little the other way.
+ *  - Pointer: not followed. The bright "diamond" on the rim sits still, so
+ *    there are no pointer listeners and nothing to recompute on a mouse move.
  *  - Scroll: as the hero leaves, the sun grows and the corona flares.
  *  - Theme: light ink on dark, or a solid black disc with crimson ink on
  *    the light page; follows <html data-mode>.
  *  - Cost: only the corona is drawn (the disc and rim are CSS), at half
- *    resolution, 30 fps, and only while the hero is on screen and the tab
+ *    resolution, about 20 fps, and only while the hero is on screen and the tab
  *    is visible; pixels far from the sun return at once. It starts after
  *    the page has settled. With less motion asked for, one still frame.
  */
@@ -57,7 +57,9 @@
     'float fbm(vec2 p){float v=.5*n(p);p=p*2.03+vec2(1.7,9.2);v+=.25*n(p);p=p*2.03+vec2(1.7,9.2);v+=.125*n(p);return v/.875;}',
     'float wrap(float a,float k,float y,float o){',
     ' float w=smoothstep(.72,1.,(a+3.14159)/6.28318);',
-    ' return mix(fbm(vec2(a*k+o,y)),fbm(vec2((a-6.28318)*k+o,y)),w);}',
+    ' float v=fbm(vec2(a*k+o,y));',
+    ' if(w>0.)v=mix(v,fbm(vec2((a-6.28318)*k+o,y)),w);',
+    ' return v;}',
     'void main(){',
     ' vec2 fc=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);',
     ' float R=uR*(1.+uS*.55);',
@@ -154,15 +156,8 @@
     rad = sb.width * 0.36 * scale;
   }
 
-  /* pointer, eased */
-  var mx = 0.55, my = -0.45, tx = mx, ty = my;
-  window.addEventListener('pointermove', function (e) {
-    var sb = sun.getBoundingClientRect();
-    var dx = (e.clientX - (sb.left + sb.width / 2)) / (window.innerWidth * 0.5);
-    var dy = (e.clientY - (sb.top + sb.height / 2)) / (window.innerHeight * 0.5);
-    tx = Math.max(-1, Math.min(1, dx));
-    ty = Math.max(-1, Math.min(1, dy));
-  }, { passive: true });
+  /* where the diamond sits on the rim (it no longer follows the pointer) */
+  var mx = 0.55, my = -0.45;
 
   var light = root.getAttribute('data-mode') === 'light' ? 1 : 0;
   new MutationObserver(function () {
@@ -181,8 +176,6 @@
 
   function draw(now) {
     var t = (now - t0) / 1000;
-    mx += (tx - mx) * 0.045;
-    my += (ty - my) * 0.045;
     if (intro < 1) intro = Math.min(1, intro + 0.012);
     var ease = 1 - Math.pow(1 - intro, 3);
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
@@ -201,7 +194,7 @@
   var lastDraw = 0;
   function frame(now) {
     raf = window.requestAnimationFrame(frame);
-    if (now - lastDraw < 33) return;        /* 30 fps is enough for a corona */
+    if (now - lastDraw < 45) return;        /* about 20 fps (every 3rd tick at 60 Hz): the corona drifts slowly */
     lastDraw = now;
     draw(now);
   }
