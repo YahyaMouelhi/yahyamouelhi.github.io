@@ -42,13 +42,13 @@ layout: default
   <div class="loader__panel loader__panel--top"></div>
   <div class="loader__panel loader__panel--bottom"></div>
   <div class="loader__inner">
-    {%- comment -%} The avatar, ringed by the progress. A background, not an <img>: Chirpy rewrites images in a page. {%- endcomment -%}
+    {%- comment -%} The loader's picture (assets/images/loader-pfp.webp), ringed by the progress. A background, not an <img>: Chirpy rewrites images in a page. {%- endcomment -%}
     <div class="loader__avatar">
       <svg class="loader__ring" viewBox="0 0 120 120" focusable="false">
         <circle class="loader__track" cx="60" cy="60" r="57" />
         <circle class="loader__arc" cx="60" cy="60" r="57" pathLength="100" />
       </svg>
-      <span class="loader__pfp" style="background-image: url('{{ site.avatar | relative_url }}')"></span>
+      <span class="loader__pfp" style="background-image: url('{{ '/assets/images/loader-pfp.webp' | relative_url }}')"></span>
     </div>
     <span class="loader__count ym-mono" translate="no">0x<b>00</b></span>
   </div>

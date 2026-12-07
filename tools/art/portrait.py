@@ -1,7 +1,7 @@
 """The dithered portrait: the site's avatar as a 1-bit print.
 
-The avatar (../source-art/pfp.jpg, or the published crop of it when that
-folder is not there) is turned into Atkinson-dithered dots: each pixel is
+The About picture (assets/images/about-portrait.webp, .jpg or .png; if there
+is none, the avatar) is turned into Atkinson-dithered dots: each pixel is
 either ink or nothing. The PNG holds only an alpha channel's worth of
 information (white dots on transparency), so the page uses it as a CSS
 mask and paints the dots in whatever colour the plate needs. Shown at
@@ -19,7 +19,11 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCES = [ROOT.parent / 'inspirations/pfp.jpg', ROOT / 'assets/images/avatar-4n7h4r4x.webp']
+SOURCES = [ROOT / 'assets/images/about-portrait.webp',
+           ROOT / 'assets/images/about-portrait.jpg',
+           ROOT / 'assets/images/about-portrait.png',
+           ROOT.parent / 'inspirations/pfp.jpg',
+           ROOT / 'assets/images/avatar-4n7h4r4x.webp']
 OUT = ROOT / 'assets/img/portrait-dots.png'
 SIZE = 176            # dots across; shown at 2x
 

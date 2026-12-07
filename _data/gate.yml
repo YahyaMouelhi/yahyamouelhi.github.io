@@ -17,6 +17,8 @@ chambers:
     url: /writeups/
   - id: categories
     url: /categories/
+  - id: tags
+    url: /tags/
   - id: resources
     url: /resources/
   - id: whoami

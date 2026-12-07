@@ -665,7 +665,7 @@ main h1.dynamic-title {
 /* ---- Whoami ---------------------------------------------------- */
 
 /* Whoami is one terminal window filling the screen under the header,
-   with the rain loop (.whoami-bg, fixed) behind it. The page never
+   with the wallpaper (.whoami-bg, fixed) behind it. The page never
    scrolls; the terminal's screen does. term.js types the session out
    and runs the prompt. */
 html:has(.whoami-page) {
@@ -698,11 +698,10 @@ html:has(.whoami-page) #back-to-top {
   overflow: hidden;
   pointer-events: none;
 
-  video {
+  .whoami-bg__img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 50% 50%;
+    background: center / cover no-repeat;
     filter: grayscale(1) contrast(1.15) brightness(0.7);
     opacity: 0.75;
   }

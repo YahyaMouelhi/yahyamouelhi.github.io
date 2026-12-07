@@ -6,13 +6,10 @@ nav_break: true
 title:  Whoami
 ---
 
-<!-- The looping clip behind the whole page (assets/img/plates/loop-whoami.mp4).
-     power.js plays it while it is on screen when motion is welcome; otherwise
-     the poster stands still. Decorative. -->
+<!-- The wallpaper behind the whole page (assets/img/plates/whoami-wallpaper.webp).
+     A background, not an <img>: Chirpy rewrites images in a page. Decorative. -->
 <div class="whoami-bg" aria-hidden="true">
-  <video muted loop playsinline preload="metadata" poster="{{ '/assets/img/plates/loop-whoami-poster.webp' | relative_url }}" data-loop>
-    <source src="{{ '/assets/img/plates/loop-whoami.mp4' | relative_url }}" type="video/mp4">
-  </video>
+  <div class="whoami-bg__img" style="background-image: url('{{ '/assets/img/plates/whoami-wallpaper.webp' | relative_url }}')"></div>
 </div>
 
 <!-- Whoami is one terminal. The session below is plain HTML, so the page is
