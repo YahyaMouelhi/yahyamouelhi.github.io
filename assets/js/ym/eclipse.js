@@ -4,15 +4,21 @@
  *
  *  - Where: centred on .hero__sun (CSS decides the place and size; the CSS
  *    version of the sun is what shows without WebGL).
- *  - Pointer: not followed. The bright "diamond" on the rim sits still, so
- *    there are no pointer listeners and nothing to recompute on a mouse move.
- *  - Scroll: as the hero leaves, the sun grows and the corona flares.
+ *  - Pointer: the bright "diamond" on the rim turns toward the pointer and
+ *    the disc leans a little the other way. The listener only stores the
+ *    coordinates (no layout reads); the drawing loop does the easing.
+ *  - Scroll: as the hero leaves, the sun grows and the corona flares. The
+ *    black disc is CSS, so this script scales and moves it with the same
+ *    numbers the shader uses for the corona, in the same frame: the ring of
+ *    light always sits flush against the disc, with no gap between them.
  *  - Theme: light ink on dark, or a solid black disc with crimson ink on
  *    the light page; follows <html data-mode>.
  *  - Cost: only the corona is drawn (the disc and rim are CSS), at half
- *    resolution, about 20 fps, and only while the hero is on screen and the tab
- *    is visible; pixels far from the sun return at once. It starts after
- *    the page has settled. With less motion asked for, one still frame.
+ *    resolution, and only while the hero is on screen and the tab is
+ *    visible; pixels far from the sun return at once. About 20 fps at rest,
+ *    30 while the diamond is following the pointer or the page is
+ *    scrolling. Nothing in the loop reads layout. It starts after the page
+ *    has settled. With less motion asked for, one still frame.
  */
 (function () {
   'use strict';
@@ -20,7 +26,8 @@
   var hero = document.querySelector('[data-hero]');
   var canvas = hero && hero.querySelector('.hero__gl');
   var sun = hero && hero.querySelector('.hero__sun');
-  if (!canvas || !sun) return;
+  var disc = sun && sun.querySelector('i');
+  if (!canvas || !sun || !disc) return;
 
   function start() {
   var gl = null;
@@ -33,10 +40,6 @@
 
   var VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
-  /* The corona only: the black disc and its hot rim are CSS (.hero__sun i),
-     crisp at any size, so the shader can run at a low resolution. Pixels
-     far from the sun leave at once; the noise is three octaves, sampled
-     twice to hide the seam where the angle wraps. */
   /* The corona only: the black disc and its hot rim are CSS (.hero__sun i),
      crisp at any size, so the shader can run at a low resolution. Four
      layers, all from the same cheap value noise:
@@ -140,8 +143,16 @@
     U[k] = gl.getUniformLocation(prog, k);
   });
 
+  /* Shader constants, mirrored below for the CSS disc. Keep these in step
+     with the shader: R = uR * (1 + uS * GROW); the centre moves by
+     -uM * R * LEAN, and up by uS * canvasHeight * RISE. */
+  var GROW = 0.55, LEAN = 0.05, RISE = 0.08;
+
   var scale = 1;
-  var cx = 0, cy = 0, rad = 0;
+  var cx = 0, cy = 0, rad = 0;            /* canvas pixels, for the shader */
+  var radCss = 0, canvasH = 0;            /* CSS pixels, for the disc */
+  var sunX = 0, sunY = 0;                 /* the sun's centre: x in the viewport, y in the page */
+  var heroTop = 0, heroH = 1;             /* the hero's place in the page */
   function measure() {
     var w = canvas.clientWidth, h = canvas.clientHeight;
     /* the corona is soft: half resolution is plenty, and much cheaper */
@@ -151,13 +162,28 @@
     gl.viewport(0, 0, canvas.width, canvas.height);
     var cb = canvas.getBoundingClientRect();
     var sb = sun.getBoundingClientRect();
+    var hb = hero.getBoundingClientRect();
+    var sy = window.pageYOffset;
     cx = (sb.left + sb.width / 2 - cb.left) * scale;
     cy = (sb.top + sb.height / 2 - cb.top) * scale;
     rad = sb.width * 0.36 * scale;
+    radCss = sb.width * 0.36;             /* the disc is inset 14% on each side */
+    canvasH = h;
+    sunX = sb.left + sb.width / 2;
+    sunY = sb.top + sb.height / 2 + sy;
+    heroTop = hb.top + sy;
+    heroH = Math.max(1, hb.height);
+    /* these only change here, so they are set once, not on every frame */
+    gl.uniform2f(U.uRes, canvas.width, canvas.height);
+    gl.uniform2f(U.uC, cx, cy);
+    gl.uniform1f(U.uR, rad);
+    gl.clearColor(0, 0, 0, 0);
   }
 
-  /* where the diamond sits on the rim (it no longer follows the pointer) */
-  var mx = 0.55, my = -0.45;
+  /* the diamond's place on the rim: eased (mx, my) toward the pointer (tx, ty) */
+  var mx = 0.55, my = -0.45, tx = mx, ty = my;
+  var px = 0, py = 0, hasPointer = false;
+  function clamp1(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 
   var light = root.getAttribute('data-mode') === 'light' ? 1 : 0;
   new MutationObserver(function () {
@@ -168,25 +194,43 @@
   var t0 = performance.now();
   var intro = still ? 1 : 0;
   var raf = 0, running = false, visible = true, onScreen = true;
-
-  function scrollAmount() {
-    var r = hero.getBoundingClientRect();
-    return Math.max(0, Math.min(1, -r.top / Math.max(1, r.height)));
-  }
+  var dirty = false, settling = false, lastT = 0, lastTf = '';
 
   function draw(now) {
+    var dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0;
+    lastT = now;
     var t = (now - t0) / 1000;
-    if (intro < 1) intro = Math.min(1, intro + 0.012);
+    if (intro < 1) intro = Math.min(1, intro + dt * 0.36);    /* about 2.8 s, whatever the frame rate */
     var ease = 1 - Math.pow(1 - intro, 3);
-    gl.uniform2f(U.uRes, canvas.width, canvas.height);
-    gl.uniform2f(U.uC, cx, cy);
-    gl.uniform1f(U.uR, rad);
+
+    var s = 0;
+    if (!still) {
+      var sy = window.pageYOffset;
+      s = clamp1((sy - heroTop) / heroH);
+      s = s < 0 ? 0 : s;
+      /* the diamond turns toward the pointer, wherever the sun is now */
+      if (hasPointer) {
+        tx = clamp1((px - sunX) / (window.innerWidth * 0.5));
+        ty = clamp1((py - (sunY - sy)) / (window.innerHeight * 0.5));
+      }
+      var k = 1 - Math.exp(-dt * 1.4);
+      mx += (tx - mx) * k;
+      my += (ty - my) * k;
+      settling = Math.abs(tx - mx) > 0.002 || Math.abs(ty - my) > 0.002;
+
+      /* The disc grows and leans exactly as the corona does (same numbers
+         as the shader), so the two stay glued together. */
+      var g = 1 + s * GROW;
+      var tf = 'translate3d(' + (-mx * radCss * g * LEAN).toFixed(2) + 'px,' +
+        (-my * radCss * g * LEAN - s * canvasH * RISE).toFixed(2) + 'px,0) scale(' + g.toFixed(4) + ')';
+      if (tf !== lastTf) { lastTf = tf; disc.style.transform = tf; }
+    }
+
     gl.uniform1f(U.uT, still ? 12.0 : t);
     gl.uniform2f(U.uM, mx, my);
-    gl.uniform1f(U.uS, still ? 0 : scrollAmount());
+    gl.uniform1f(U.uS, s);
     gl.uniform1f(U.uLight, light);
     gl.uniform1f(U.uIn, ease);
-    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -194,7 +238,10 @@
   var lastDraw = 0;
   function frame(now) {
     raf = window.requestAnimationFrame(frame);
-    if (now - lastDraw < 45) return;        /* about 20 fps (every 3rd tick at 60 Hz): the corona drifts slowly */
+    /* about 20 fps at rest (every 3rd tick at 60 Hz): the corona drifts slowly.
+       30 fps while it has something to follow: the pointer, or the scroll. */
+    if (now - lastDraw < (dirty || settling ? 33 : 45)) return;
+    dirty = false;
     lastDraw = now;
     draw(now);
   }
@@ -213,13 +260,25 @@
   draw(performance.now());
   canvas.classList.add('is-live');
 
+  /* The listeners only store a number or raise a flag; the loop above does
+     the work, at most once per frame. */
+  if (!still) {
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      px = e.clientX;
+      py = e.clientY;
+      hasPointer = true;
+    }, { passive: true });
+    window.addEventListener('scroll', function () { dirty = true; }, { passive: true });
+  }
+
   var rt = 0;
   window.addEventListener('resize', function () {
     window.clearTimeout(rt);
-    rt = window.setTimeout(function () { measure(); if (!running) draw(performance.now()); }, 120);
+    rt = window.setTimeout(function () { measure(); dirty = true; if (!running) draw(performance.now()); }, 120);
   });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { measure(); });
+    document.fonts.ready.then(function () { measure(); dirty = true; if (!running) draw(performance.now()); });
   }
 
   document.addEventListener('visibilitychange', function () {
@@ -237,6 +296,8 @@
     e.preventDefault();
     pause();
     canvas.classList.remove('is-live');
+    disc.style.transform = '';    /* back to the plain CSS sun */
+    lastTf = '';
   });
 
   play();

@@ -198,10 +198,9 @@
       0 0 22px 4px var(--glow),
       0 0 90px 28px rgba(255, 46, 62, 0.18),
       0 0 220px 80px rgba(255, 46, 62, 0.07);
-  }
-
-  .hero.has-gl & {
-    opacity: 0;
+    /* eclipse.js scales and moves the disc with the corona as the hero
+       scrolls away; its own layer keeps that to a cheap transform. */
+    will-change: transform;
   }
 }
 
