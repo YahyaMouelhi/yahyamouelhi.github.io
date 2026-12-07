@@ -543,7 +543,8 @@
     tl.to('.loader__panel--bottom', { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, 1.1);
     /* the whole loader lasts 2 seconds (the last tween ends at 1.1 + 0.9);
        the number is when the hero's entrance starts, under the wipe */
-    return 1.35;
+    tl.duration(6);
+    return 4.05; // 1.35;
   }
 
   function initMarquee() {
